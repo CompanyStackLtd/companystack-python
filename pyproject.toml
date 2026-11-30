@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "companystack"
+dynamic = ["version"]
+description = "Python client for the CompanyStack API: UK company data from Companies House (profiles, officers, PSCs, filings, financials, health scores, KYB, change feed, lists)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "CompanyStack Limited", email = "support@companystack.co.uk" }]
+keywords = ["companystack", "companies-house", "uk", "company-data", "kyb", "due-diligence", "beneficial-ownership", "psc", "api-client"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = [
+  "httpx>=0.25,<1",
+  "typing-extensions>=4.7",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "mypy>=1.10"]
+
+[project.urls]
+Homepage = "https://github.com/CompanyStackLtd/companystack-python"
+Repository = "https://github.com/CompanyStackLtd/companystack-python"
+Issues = "https://github.com/CompanyStackLtd/companystack-python/issues"
+Documentation = "https://companystack.co.uk/docs"
+"API reference" = "https://api.companystack.co.uk/docs"
+"Free API key" = "https://companystack.co.uk/signup?product=api&utm_source=pypi"
+Pricing = "https://companystack.co.uk/pricing?product=api&utm_source=pypi"
+
+[tool.hatch.version]
+path = "src/companystack/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/companystack", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/companystack"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src/companystack"]
