@@ -82,12 +82,12 @@ asyncio.run(main())
 
 ## Errors
 
-Every failure raises a subclass of `CompanyStackError`, which carries `status`, `code`, `body`, `upgrade_url` and `retry_after`:
+Every failure raises a subclass of `CompanyStackError`, which carries `status`, `code`, `body`, `upgrade_url`, `upgrade` and `retry_after`:
 
 | Exception | When |
 | --- | --- |
 | `AuthenticationError` | 401: the key is missing, malformed or revoked |
-| `PermissionDeniedError` | 403: your plan does not include the endpoint (`code == "plan_upgrade_required"`; see `upgrade_url`) |
+| `PermissionDeniedError` | 403: your plan does not include the endpoint (`code == "plan_upgrade_required"`; `upgrade["minimum_plan"]` is the lowest plan that does, with its price and `checkout_url`) |
 | `NotFoundError` | 404 |
 | `ValidationError` | 400 or 422 |
 | `ConflictError` | 409 |
@@ -123,7 +123,7 @@ After each call, `cs.last_rate_limit` holds the rate-limit headers (`limit`, `re
 
 ## Development
 
-`_generated.py` is generated from the [OpenAPI specification](https://api.companystack.co.uk/openapi.json) and is replaced on each release, so send changes to `_base.py` (the runtime) or open an issue.
+The client is generated from the OpenAPI spec by `scripts/generate-sdks/generate.mjs` in the CompanyStack repository. Edit `_base.py` (the runtime) or the generator, not `_generated.py`.
 
 ```bash
 pip install -e ".[test]"
@@ -131,13 +131,9 @@ pytest            # runs against a local mock server; no network, no key
 mypy
 ```
 
-## Pricing
-
-Free API plan: £0, 1,000 requests a day, 30 a minute, no card: search (first page, up to 10 results), autocomplete and full company profiles. Starter: £29/month or £288/year, adding officers, owners (PSC), filing history, filed accounts and health scores. Pay as you go, without a monthly plan: prepaid credits from £10 (1,000 credits), used only for calls your plan does not include. Current prices and limits: [companystack.co.uk/pricing](https://companystack.co.uk/pricing?product=api).
-
 ## About the data
 
-The data is a copy of public registers (Companies House and the others listed at [companystack.co.uk/data-sources](https://companystack.co.uk/data-sources)), as CompanyStack holds them, and can be incomplete or out of date. Register details and accounts figures are the company's own filings, shown as filed: CompanyStack does not audit or verify them. Health scores and KYB results are indicators that support your own checks, not credit ratings or advice.
+The data comes from public registers (Companies House and the others listed at [companystack.co.uk/data-sources](https://companystack.co.uk/data-sources)), as CompanyStack holds them, and can be incomplete or out of date. Register details and accounts figures are the company's own filings, shown as filed: CompanyStack does not audit or verify them. Health scores and KYB results are indicators that support your own checks, not credit ratings or advice.
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). CompanyStack is not affiliated with or endorsed by Companies House.
 

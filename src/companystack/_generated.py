@@ -31,7 +31,7 @@ class _ErrorBodyRequired(TypedDict):
 
 
 class ErrorBody(_ErrorBodyRequired, total=False):
-    """Every error (lib/response-format.ts). `code` is stable, for programs (every code and what to do: https://companystack.co.uk/docs#errors); `message` is the sentence for people; `error` is the same sentence, kept as it always was. A 403 or 429 carries `upgrade_url`, a 429 `retry_after_seconds` (and the Retry-After header). Send `error_format=object` (or the header `CompanyStack-Error-Format: object`) to have the same fields nested: `{"error": {"code", "message", ...}}`.
+    """Every error. `code` is stable, for programs (every code and what to do: https://companystack.co.uk/docs#errors); `message` is the sentence for people; `error` is the same sentence, kept as it always was. A 403 or 429 carries `upgrade_url`, a 429 `retry_after_seconds` (and the Retry-After header). Send `error_format=object` (or the header `CompanyStack-Error-Format: object`) to have the same fields nested: `{"error": {"code", "message", ...}}`.
     """
     hint: str
     #: Where to read more
@@ -68,7 +68,7 @@ class SicCode(_SicCodeRequired, total=False):
 
 
 class AlertLevelCounts(TypedDict):
-    """Alerts by seriousness (lib/alert-levels.ts): act_now (money, a legal deadline or your own company is at stake), worth_a_look (something you would want to know this week), for_records (routine: the register is up to date)
+    """Alerts by seriousness: act_now (money, a legal deadline or your own company is at stake), worth_a_look (something you would want to know this week), for_records (routine: the register is up to date)
     """
     act_now: int
     worth_a_look: int
@@ -194,7 +194,7 @@ class _CompanyRequired(TypedDict):
 
 
 class Company(_CompanyRequired, total=False):
-    """A company as held on the Companies House register (routes/companies.ts enrichCompany).
+    """A company as held on the Companies House register.
     """
     company_type: str
     date_of_creation: str
@@ -604,7 +604,7 @@ class _FinancialHistoryRequired(TypedDict):
 
 
 class FinancialHistory(_FinancialHistoryRequired, total=False):
-    """Parsed iXBRL accounts, newest period first (routes/financials.ts).
+    """Parsed iXBRL accounts, newest period first.
     """
     company_name: Optional[str]
     company_status: Optional[str]
@@ -742,7 +742,7 @@ class AccountsYearSource(TypedDict, total=False):
 
 
 class AccountsYearReview(TypedDict, total=False):
-    """The year's accuracy review (routes/accounts.ts reviewPayload): label, reviewed date, printed and withheld fields; null when the year has not been reviewed
+    """The year's accuracy review: label, reviewed date, printed and withheld fields; null when the year has not been reviewed
     """
     label: Optional[str]
     reviewed: Optional[str]
@@ -761,7 +761,7 @@ class _AccountsYearRequired(TypedDict):
 
 
 class AccountsYear(_AccountsYearRequired, total=False):
-    """One year of a company's accounts as held (routes/accounts.ts formatAccount). Money in whole units of the reporting currency, null when not published.
+    """One year of a company's accounts as held. Money in whole units of the reporting currency, null when not published.
     """
     #: Date: YYYY-MM-DD with date_format=date; by default (until 1 February 2027) the same day as a midnight-UTC timestamp, e.g. 2025-03-31T00:00:00.000Z
     period_start: Optional[str]
@@ -779,7 +779,7 @@ class AccountsYear(_AccountsYearRequired, total=False):
     source: AccountsYearSource
     #: Figures a later filing reported differently for this year, on the same basis
     restated: Optional[Dict[str, float]]
-    #: The year's accuracy review (routes/accounts.ts reviewPayload): label, reviewed date, printed and withheld fields; null when the year has not been reviewed
+    #: The year's accuracy review: label, reviewed date, printed and withheld fields; null when the year has not been reviewed
     review: Optional[AccountsYearReview]
     #: Blank figures the filing does not give, by field name (turnover, cash_at_bank, num_employees, ...), each with the reason in words: a check of the filing found no figure, or the accounts type does not require it (micro-entity, filleted or abbreviated small-company, dormant). A blank figure not listed here is one not read from the filing.
     not_filed: Dict[str, str]
@@ -859,7 +859,7 @@ class _CompanyAccounts2Required(TypedDict):
 
 
 class CompanyAccounts2(_CompanyAccounts2Required, total=False):
-    """Every year of accounts held for a company (routes/accounts.ts GET /accounts/{number}).
+    """Every year of accounts held for a company (GET /accounts/{number}).
     """
     #: The basis of the latest year presented: the basis the company page opens on and its headline figures use
     latest_basis: Optional[Literal["company", "group"]]
@@ -962,7 +962,7 @@ class _HealthScoreRequired(TypedDict):
 
 
 class HealthScore(_HealthScoreRequired, total=False):
-    """CompanyStack Health Score: a rules-based indicator from 0 to 100 built from public records, including the company's filed accounts and the record of other companies controlled by the same people. Not a credit rating, and not statistically validated against outcomes (lib/health-score.ts).
+    """CompanyStack Health Score: a rules-based indicator from 0 to 100 built from public records, including the company's filed accounts and the record of other companies controlled by the same people. Not a credit rating, and not statistically validated against outcomes.
     """
     company_number: str
     company_name: str
@@ -1015,7 +1015,7 @@ class _KybCheckResultRequired(TypedDict):
 
 
 class KybCheckResult(_KybCheckResultRequired, total=False):
-    """One KYB check, as returned and as stored (routes/kyb.ts).
+    """One KYB check, as returned and as stored.
     """
     company_name: Optional[str]
     reference: Optional[str]
@@ -3200,366 +3200,6 @@ class ListSanctionsListsResponse(TypedDict, total=False):
     generated_at: str
 
 
-class GetNewCompanyCheckResponseAge(TypedDict, total=False):
-    days: Optional[int]
-    months: Optional[int]
-    text: Optional[str]
-
-
-class GetNewCompanyCheckResponseEligibility(TypedDict, total=False):
-    eligible: bool
-    reason: str
-    rule: str
-
-
-class GetNewCompanyCheckResponseSharedAddress(TypedDict, total=False):
-    postcode: Optional[str]
-    #: Companies on the register with this registered office postcode, this one included, counted up to 1,000
-    companies: Optional[int]
-    #: true when the count stopped at 1,000: the postcode holds at least that many
-    capped: bool
-    #: true at 100 or more companies
-    shared: bool
-    threshold: int
-    statement: str
-    rule: str
-
-
-class GetNewCompanyCheckResponseDirectorsItemsItemHistoryMatch(TypedDict, total=False):
-    basis: Literal["officer_id"]
-    confidence: Literal["confirmed"]
-
-
-class GetNewCompanyCheckResponseDirectorsItemsItemHistoryCompaniesItem(TypedDict, total=False):
-    company_number: str
-    company_name: Optional[str]
-    company_status: Optional[str]
-    officer_role: Optional[str]
-    appointed_on: Optional[str]
-    resigned_on: Optional[str]
-    outcome: Literal["active", "insolvency", "struck_off_overdue", "dissolved", "other"]
-
-
-class GetNewCompanyCheckResponseDirectorsItemsItemHistory(TypedDict, total=False):
-    """The officer's appointments read from Companies House by officer id (match.confidence confirmed)
-    """
-    status: Literal["ok", "unavailable", "not_read"]
-    reason: Optional[str]
-    match: Optional[GetNewCompanyCheckResponseDirectorsItemsItemHistoryMatch]
-    total_appointments: Optional[int]
-    other_appointments: Optional[int]
-    other_companies: Optional[int]
-    other_current_appointments: Optional[int]
-    dissolved_companies: Optional[int]
-    #: In liquidation, administration or receivership, or dissolved after a company insolvency notice (Gazette 24xx)
-    insolvency_companies: Optional[int]
-    struck_off_overdue_companies: Optional[int]
-    truncated: bool
-    summary: Optional[str]
-    fetched_at: Optional[str]
-    companies: List[GetNewCompanyCheckResponseDirectorsItemsItemHistoryCompaniesItem]
-
-
-class GetNewCompanyCheckResponseDirectorsItemsItemPossiblePscMatches(TypedDict, total=False):
-    """People with significant control of other companies with the same name and month and year of birth. Possible matches only: it may be a different person.
-    """
-    basis: Literal["name_and_birth"]
-    confidence: Literal["possible"]
-    companies: int
-    examples: List[Dict[str, Any]]
-
-
-class GetNewCompanyCheckResponseDirectorsItemsItem(TypedDict, total=False):
-    name: str
-    role: Optional[str]
-    appointed_on: Optional[str]
-    officer_id: Optional[str]
-    #: Month and year of birth, as Companies House publishes it
-    born: Optional[str]
-    nationality: Optional[str]
-    #: The officer's appointments read from Companies House by officer id (match.confidence confirmed)
-    history: GetNewCompanyCheckResponseDirectorsItemsItemHistory
-    #: People with significant control of other companies with the same name and month and year of birth. Possible matches only: it may be a different person.
-    possible_psc_matches: Optional[GetNewCompanyCheckResponseDirectorsItemsItemPossiblePscMatches]
-
-
-class GetNewCompanyCheckResponseDirectors(TypedDict, total=False):
-    status: str
-    reason: Optional[str]
-    count: int
-    with_other_companies: Optional[int]
-    other_appointments: Optional[int]
-    rule: str
-    items: List[GetNewCompanyCheckResponseDirectorsItemsItem]
-
-
-class GetNewCompanyCheckResponseOwnership(TypedDict, total=False):
-    status: str
-    summary: str
-    pscs: List[Dict[str, Any]]
-    statements: List[Dict[str, Any]]
-    source: Literal["companies_house", "register_copy"]
-
-
-class GetNewCompanyCheckResponseFirstShareholdersHoldersItem(TypedDict, total=False):
-    name: str
-    kind: Literal["individual", "corporate"]
-    share_class: str
-    shares: float
-    percentage: Optional[float]
-
-
-class GetNewCompanyCheckResponseFirstShareholders(TypedDict, total=False):
-    """The subscribers on the incorporation filing, labelled "at incorporation". status pending: being read from the incorporation filing. Paid plans (API Starter, Business and Enterprise) get every shareholder (shown: all); API Free gets the three largest (shown: top_three), with holder_count and top_three_percentage (the share of all shares the three hold together).
-    """
-    status: Literal["ok", "pending", "withheld", "not_available"]
-    message: Optional[str]
-    as_at: Optional[str]
-    source_form: Optional[str]
-    label: str
-    holders: List[GetNewCompanyCheckResponseFirstShareholdersHoldersItem]
-    total_shares: Optional[float]
-    flagged_reasons: List[str]
-    shown: Literal["all", "top_three"]
-    holder_count: Optional[int]
-    top_three_percentage: Optional[float]
-    holders_not_shown: int
-
-
-class GetNewCompanyCheckResponseSanctions(TypedDict, total=False):
-    status: str
-    verdict: Optional[str]
-    verdict_label: Optional[str]
-    summary: Optional[str]
-    subjects_screened: int
-    matches: List[Dict[str, Any]]
-    lists_screened: List[str]
-    screened_at: Optional[str]
-    disclaimer: str
-
-
-class GetNewCompanyCheckResponseFilingDeadlines(TypedDict, total=False):
-    first_accounts_due: Optional[str]
-    accounts_overdue: bool
-    accounts_filed: bool
-    confirmation_statement_due: Optional[str]
-    confirmation_statement_overdue: bool
-
-
-class GetNewCompanyCheckResponseRegistrationCluster(TypedDict, total=False):
-    #: `ok` when clusters were looked for; `unavailable` while no registration cluster has been worked out yet (then `in_cluster` is false and says nothing about the company: read `reason`)
-    status: str
-    in_cluster: bool
-    size: Optional[int]
-    formed_within_window: Optional[int]
-    rule: str
-    computed_at: Optional[str]
-    reason: Optional[str]
-
-
-class GetNewCompanyCheckResponseCache(TypedDict, total=False):
-    cached: bool
-    computed_at: str
-    complete: bool
-
-
-class GetNewCompanyCheckResponse(TypedDict, total=False):
-    """The full check (level "full": API Starter and above).
-    """
-    level: Literal["full"]
-    eligible: bool
-    company_number: str
-    company_name: str
-    company_status: Optional[str]
-    company_type: Optional[str]
-    incorporation_date: Optional[str]
-    age: GetNewCompanyCheckResponseAge
-    eligibility: GetNewCompanyCheckResponseEligibility
-    shared_address: GetNewCompanyCheckResponseSharedAddress
-    directors: GetNewCompanyCheckResponseDirectors
-    ownership: GetNewCompanyCheckResponseOwnership
-    #: The subscribers on the incorporation filing, labelled "at incorporation". status pending: being read from the incorporation filing. Paid plans (API Starter, Business and Enterprise) get every shareholder (shown: all); API Free gets the three largest (shown: top_three), with holder_count and top_three_percentage (the share of all shares the three hold together).
-    first_shareholders: GetNewCompanyCheckResponseFirstShareholders
-    sanctions: GetNewCompanyCheckResponseSanctions
-    filing_deadlines: GetNewCompanyCheckResponseFilingDeadlines
-    registration_cluster: GetNewCompanyCheckResponseRegistrationCluster
-    method: List[str]
-    register_checked_at: str
-    plan: Dict[str, Any]
-    cache: GetNewCompanyCheckResponseCache
-
-
-class ListIncorporationsResponseResultsItemSicCodesItem(TypedDict, total=False):
-    code: str
-    description: Optional[str]
-
-
-class ListIncorporationsResponseResultsItemRegisteredOffice(TypedDict, total=False):
-    post_town: Optional[str]
-    postcode: Optional[str]
-    region: Optional[str]
-    region_code: Optional[str]
-
-
-class ListIncorporationsResponseResultsItemSharedAddress(TypedDict, total=False):
-    postcode_companies: Optional[int]
-    shared: Optional[bool]
-
-
-class ListIncorporationsResponseResultsItemDirectors(TypedDict, total=False):
-    status: Literal["read", "partial", "unavailable", "not_read"]
-    count: Optional[int]
-    with_other_companies: Optional[int]
-    other_appointments: Optional[int]
-    names: List[Dict[str, Any]]
-
-
-class ListIncorporationsResponseResultsItemOwnership(TypedDict, total=False):
-    psc_count: int
-    no_psc_statement: bool
-
-
-class ListIncorporationsResponseResultsItem(TypedDict, total=False):
-    company_number: str
-    company_name: str
-    company_type: Optional[str]
-    company_status: Optional[str]
-    incorporation_date: str
-    sic_codes: List[ListIncorporationsResponseResultsItemSicCodesItem]
-    registered_office: ListIncorporationsResponseResultsItemRegisteredOffice
-    shared_address: ListIncorporationsResponseResultsItemSharedAddress
-    directors: ListIncorporationsResponseResultsItemDirectors
-    ownership: ListIncorporationsResponseResultsItemOwnership
-    first_accounts_due: Optional[str]
-    confirmation_statement_due: Optional[str]
-
-
-class ListIncorporationsResponse(TypedDict, total=False):
-    date_range: Dict[str, Any]
-    newest_date_held: str
-    total: Optional[int]
-    count: int
-    has_more: bool
-    next_offset: Optional[int]
-    results: List[ListIncorporationsResponseResultsItem]
-    directors_not_read: int
-    plan: Dict[str, Any]
-    rules: Dict[str, Any]
-    notice: str
-
-
-class ListSavedSearchesResponseSearchesItem(TypedDict, total=False):
-    id: int
-    name: str
-    product: Literal["app", "api"]
-    filters: Dict[str, Any]
-    delivery: Literal["webhook", "email_daily", "in_app_weekly"]
-    delivery_text: str
-    webhook_url: Optional[str]
-    active: bool
-    paused: Optional[Literal["over_plan_limit"]]
-    created_at: str
-    last_matched_at: Optional[str]
-    matches_total: int
-    matches_last_7_days: int
-
-
-class ListSavedSearchesResponse(TypedDict, total=False):
-    searches: List[ListSavedSearchesResponseSearchesItem]
-    limit: int
-    used: int
-
-
-class CreateSavedSearchResponseSearch(TypedDict, total=False):
-    id: int
-    name: str
-    product: Literal["app", "api"]
-    filters: Dict[str, Any]
-    delivery: Literal["webhook", "email_daily", "in_app_weekly"]
-    delivery_text: str
-    webhook_url: Optional[str]
-    active: bool
-    paused: Optional[Literal["over_plan_limit"]]
-    created_at: str
-    last_matched_at: Optional[str]
-    matches_total: int
-    matches_last_7_days: int
-
-
-class CreateSavedSearchResponse(TypedDict, total=False):
-    search: CreateSavedSearchResponseSearch
-
-
-class CreateSavedSearchBody(TypedDict):
-    name: str
-    filters: Dict[str, Any]
-    #: https URL on the public internet
-    webhook_url: str
-
-
-class UpdateSavedSearchResponseSearch(TypedDict):
-    id: int
-    name: str
-    product: Literal["app", "api"]
-    filters: Dict[str, Any]
-    delivery: Literal["webhook", "email_daily", "in_app_weekly"]
-    delivery_text: str
-    webhook_url: Optional[str]
-    active: bool
-    paused: Optional[Literal["over_plan_limit"]]
-    created_at: str
-    last_matched_at: Optional[str]
-    matches_total: int
-    matches_last_7_days: int
-
-
-class UpdateSavedSearchResponse(TypedDict):
-    search: UpdateSavedSearchResponseSearch
-
-
-class UpdateSavedSearchBody(TypedDict, total=False):
-    name: str
-    filters: Dict[str, Any]
-    webhook_url: str
-    active: bool
-
-
-class ListSavedSearchMatchesResponseSearch(TypedDict):
-    id: int
-    name: str
-    product: Literal["app", "api"]
-    filters: Dict[str, Any]
-    delivery: Literal["webhook", "email_daily", "in_app_weekly"]
-    delivery_text: str
-    webhook_url: Optional[str]
-    active: bool
-    paused: Optional[Literal["over_plan_limit"]]
-    created_at: str
-    last_matched_at: Optional[str]
-    matches_total: int
-    matches_last_7_days: int
-
-
-class ListSavedSearchMatchesResponseItemsItem(TypedDict):
-    company_number: str
-    company_name: Optional[str]
-    incorporation_date: Optional[str]
-    matched_at: str
-    emailed_at: Optional[str]
-    #: The new_company.matched event sent for it
-    webhook_event_id: Optional[str]
-
-
-class ListSavedSearchMatchesResponse(TypedDict):
-    search: ListSavedSearchMatchesResponseSearch
-    total: int
-    #: A weekly in-app search shows at most this many; null otherwise
-    shown_limit: Optional[int]
-    items: List[ListSavedSearchMatchesResponseItemsItem]
-    limit: int
-    offset: int
-
-
 class GetCompanySurvivalResponseRowsItemMarksItem(TypedDict, total=False):
     months: int
     survival_pct: Optional[float]
@@ -5304,583 +4944,6 @@ class UpdatePublishableKeyBody(TypedDict, total=False):
     daily_cap: Optional[int]
 
 
-class GetCreditorPackResponseSituationReasonsItem(TypedDict, total=False):
-    code: str
-    label: str
-    source: Literal["register", "gazette"]
-    date: Optional[str]
-    notice: Optional[Dict[str, Any]]
-
-
-class GetCreditorPackResponseSituation(TypedDict, total=False):
-    """Which report the company gets (the situation router) and why.
-    """
-    situation: Literal["new_company", "in_trouble", "dormant", "trading", "closed"]
-    report: Literal["company_report", "new_company_report", "creditor_pack"]
-    reasons: List[GetCreditorPackResponseSituationReasonsItem]
-    dormant: bool
-    can_they_pay: bool
-    accounts_quality: bool
-    why: str
-
-
-class GetCreditorPackResponseProcedure(TypedDict, total=False):
-    code: str
-    label: str
-    meaning: str
-
-
-class GetCreditorPackResponseEventsItem(TypedDict, total=False):
-    date: Optional[str]
-    label: str
-    detail: Optional[str]
-    source: Literal["register", "companies_house_filing", "gazette", "companies_house_insolvency"]
-    url: Optional[str]
-    #: name: the notice gives no company number and the company's exact name matched
-    matched_by: Literal["number", "name"]
-
-
-class GetCreditorPackResponseDeadlinesItemNotice(TypedDict, total=False):
-    date: Optional[str]
-    url: str
-    label: str
-
-
-class GetCreditorPackResponseDeadlinesItemGuidanceItem(TypedDict, total=False):
-    label: str
-    url: str
-
-
-class GetCreditorPackResponseDeadlinesItem(TypedDict, total=False):
-    code: Literal["strike_off_objection", "proof_of_debt", "last_date_for_proving"]
-    title: str
-    #: The date to act by, only where the notice gives or implies it (strike-off: 2 weeks before the usual strike-off date, 2 months after the first Gazette notice, as Companies House asks objections to arrive at least 2 weeks ahead)
-    date: Optional[str]
-    #: Strike-off: the earliest date the company can be struck off (28 days after the first Gazette notice in some compulsory cases; for a voluntary strike-off, the 2-month date)
-    earliest_date: Optional[str]
-    #: Strike-off: 2 months after the first Gazette notice, the later possible date
-    latest_date: Optional[str]
-    #: Strike-off: act now (fewer than 2 weeks remain before the 2-month date, or the 28-day date has passed)
-    act_now: bool
-    status: Literal["upcoming", "passed", "suspended", "check_notice"]
-    text: str
-    basis: str
-    notice: Optional[GetCreditorPackResponseDeadlinesItemNotice]
-    guidance: List[GetCreditorPackResponseDeadlinesItemGuidanceItem]
-
-
-class GetCreditorPackResponsePractitionersItem(TypedDict, total=False):
-    name: Optional[str]
-    role: Optional[str]
-    office: Optional[str]
-    appointed_on: Optional[str]
-    source: Literal["gazette", "companies_house"]
-    published_text: Optional[str]
-    url: Optional[str]
-
-
-class GetCreditorPackResponseControllersItemsItem(TypedDict, total=False):
-    name: str
-    kind: Literal["individual", "corporate"]
-    match: Literal["confirmed", "possible"]
-    match_basis: str
-    current_here: bool
-    other_current: List[Dict[str, Any]]
-    track: Optional[Dict[str, Any]]
-
-
-class GetCreditorPackResponseControllers(TypedDict, total=False):
-    items: List[GetCreditorPackResponseControllersItemsItem]
-    other_current_total: int
-    #: Other companies incorporated on or after marked_from
-    since_trouble_total: int
-    #: 6 months before the first event in the pack
-    marked_from: Optional[str]
-    rule: str
-
-
-class GetCreditorPackResponseChargesItemsItem(TypedDict, total=False):
-    charge_number: Optional[Union[int, str]]
-    #: outstanding, part-satisfied, fully-satisfied or satisfied, as Companies House gives it
-    status: str
-    #: Outstanding, Part satisfied or Satisfied
-    status_label: str
-    #: The lenders, as the register names them; a private individual is given as "A private individual" and a person who has asked not to be named as "Name withheld"
-    persons_entitled: List[str]
-    created_on: Optional[str]
-    delivered_on: Optional[str]
-    satisfied_on: Optional[str]
-    #: A short classification such as "A registered charge" or "Debenture"
-    classification: Optional[str]
-    #: What it secures, in the filing's words
-    secured_details: Optional[str]
-
-
-class _GetCreditorPackResponseChargesRequired(TypedDict):
-    available: bool
-
-
-class GetCreditorPackResponseCharges(_GetCreditorPackResponseChargesRequired, total=False):
-    """The company's charges on the register as at `as_at` (added 2026-10-31). `available: false` (with `reason` and `message`): the charges could not be read when the pack was made, which is not a statement that the company has none. Counts cover every charge; `items` lists at most 50, outstanding first, then part satisfied, then satisfied, newest first. Only what the register holds: no total secured amount is worked out, because Companies House gives none, and `secured_details` is the filing's own wording, cut at 160 characters with an ellipsis. A lender who has asked to be withheld is "Name withheld".
-    """
-    #: When the list was last known to be current
-    as_at: str
-    source: Literal["stored", "live"]
-    total: int
-    outstanding: int
-    part_satisfied: int
-    satisfied: int
-    #: Charges with another status: total minus the three counts above
-    other: int
-    #: How many are in `items`
-    shown: int
-    items: List[GetCreditorPackResponseChargesItemsItem]
-    #: Why the charges could not be read (available: false): companies_house_unavailable, companies_house_not_configured, incomplete_answer, list_too_long, suppressions_unavailable or not_read
-    reason: str
-    #: available: false: "Charges could not be read when this pack was made."
-    message: str
-
-
-class GetCreditorPackResponseStepsItemLinksItem(TypedDict, total=False):
-    label: str
-    url: str
-
-
-class GetCreditorPackResponseStepsItem(TypedDict, total=False):
-    title: str
-    text: str
-    links: List[GetCreditorPackResponseStepsItemLinksItem]
-
-
-class GetCreditorPackResponseNotIncludedItem(TypedDict, total=False):
-    section: str
-    why: str
-
-
-class GetCreditorPackResponsePlan(TypedDict, total=False):
-    name: str
-    product: Literal["api", "app"]
-    level: Literal["summary", "full"]
-
-
-class GetCreditorPackResponse(TypedDict, total=False):
-    applies: bool
-    level: Literal["full", "summary"]
-    company_number: str
-    company_name: str
-    company_status: Optional[str]
-    #: Which report the company gets (the situation router) and why.
-    situation: GetCreditorPackResponseSituation
-    headline: str
-    procedure: GetCreditorPackResponseProcedure
-    trouble_since: Optional[str]
-    events: List[GetCreditorPackResponseEventsItem]
-    deadlines: List[GetCreditorPackResponseDeadlinesItem]
-    practitioners: List[GetCreditorPackResponsePractitionersItem]
-    controllers: GetCreditorPackResponseControllers
-    #: The company's charges on the register as at `as_at` (added 2026-10-31). `available: false` (with `reason` and `message`): the charges could not be read when the pack was made, which is not a statement that the company has none. Counts cover every charge; `items` lists at most 50, outstanding first, then part satisfied, then satisfied, newest first. Only what the register holds: no total secured amount is worked out, because Companies House gives none, and `secured_details` is the filing's own wording, cut at 160 characters with an ellipsis. A lender who has asked to be withheld is "Name withheld".
-    charges: GetCreditorPackResponseCharges
-    steps: List[GetCreditorPackResponseStepsItem]
-    #: From the company number; overseas: FC, BR and OE numbers
-    jurisdiction: Literal["england_wales", "scotland", "northern_ireland", "overseas"]
-    not_included: List[GetCreditorPackResponseNotIncludedItem]
-    #: General information, not legal advice
-    disclaimer: str
-    sources: List[str]
-    notice: str
-    plan: GetCreditorPackResponsePlan
-
-
-class GetPaymentRiskResponseSituationReasonsItem(TypedDict, total=False):
-    code: str
-    label: str
-    source: Literal["register", "gazette"]
-    date: Optional[str]
-    notice: Optional[Dict[str, Any]]
-
-
-class GetPaymentRiskResponseSituation(TypedDict, total=False):
-    """Which report the company gets (the situation router) and why.
-    """
-    situation: Literal["new_company", "in_trouble", "dormant", "trading", "closed"]
-    report: Literal["company_report", "new_company_report", "creditor_pack"]
-    reasons: List[GetPaymentRiskResponseSituationReasonsItem]
-    dormant: bool
-    can_they_pay: bool
-    accounts_quality: bool
-    why: str
-
-
-class GetPaymentRiskResponsePatternsItemLinksItem(TypedDict, total=False):
-    label: str
-    url: str
-
-
-class GetPaymentRiskResponsePatternsItem(TypedDict, total=False):
-    code: Literal["net_assets_and_cash_falling", "creditors_rising", "filing_overdue", "restated_downward", "controllers_failed_companies", "high_failure_address", "psc_churn", "petition", "registrar_default_address", "insolvency_practitioner_address"]
-    name: str
-    evidence: List[str]
-    rule: str
-    source: str
-    as_of: Optional[str]
-    links: List[GetPaymentRiskResponsePatternsItemLinksItem]
-
-
-class GetPaymentRiskResponseCheckedItem(TypedDict, total=False):
-    code: str
-    name: str
-    held: bool
-    rule: str
-    not_checked: str
-
-
-class GetPaymentRiskResponseAccountsQualityFlagsItem(TypedDict, total=False):
-    code: str
-    name: str
-    tone: Literal["caution", "favourable"]
-    evidence: List[str]
-    rule: str
-    source: str
-    as_of: Optional[str]
-
-
-class GetPaymentRiskResponseAccountsQuality(TypedDict, total=False):
-    included: bool
-    flags: List[GetPaymentRiskResponseAccountsQualityFlagsItem]
-    checked: List[Dict[str, Any]]
-
-
-class GetPaymentRiskResponsePlan(TypedDict, total=False):
-    name: str
-    product: Literal["api", "app"]
-    level: Literal["summary", "full"]
-
-
-class GetPaymentRiskResponseReportedPaymentPracticesLatest(TypedDict, total=False):
-    """The report for the period that ended most recently (where the company filed more than one for it, the one filed last)
-    """
-    #: The government's id for the report
-    report_id: str
-    period_start: str
-    period_end: str
-    #: The date the company filed the report with the government
-    filed_on: Optional[str]
-    #: false: the period's dates cannot be right as entered in the report (a typing slip in the report); they are given as entered
-    dates_plausible: bool
-    #: reported: the report gives payment figures. no_payments and no_qualifying_contracts: the company reported that it made no payments, or had no qualifying contracts, in the period. not_given: the report gives no usable figures
-    figures: Literal["reported", "no_payments", "no_qualifying_contracts", "not_given"]
-    #: Average number of days taken to pay, as reported. null when not reported, or when the report gives a figure above 365 days (a placeholder)
-    average_days_to_pay: Optional[float]
-    #: Percentage of invoices paid within 30 days
-    pct_within_30_days: Optional[float]
-    #: Percentage of invoices paid in 31 to 60 days
-    pct_31_to_60_days: Optional[float]
-    #: Percentage of invoices paid later than 60 days
-    pct_later_than_60_days: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms
-    pct_not_within_terms: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms because of a dispute (reports from 2025)
-    pct_not_paid_due_to_dispute: Optional[float]
-    #: Days: the shortest (or only) standard payment period
-    shortest_standard_payment_period: Optional[float]
-    #: Days: the longest standard payment period
-    longest_standard_payment_period: Optional[float]
-    #: Days: the longest payment period the company agreed in a contract
-    maximum_contractual_payment_period: Optional[float]
-    #: The company's description of its standard payment terms (cut at 2,000 characters)
-    standard_payment_terms: Optional[str]
-    #: The payment codes the company says it follows; null when it says none
-    payment_codes: Optional[str]
-    e_invoicing_offered: Optional[bool]
-    supply_chain_finance_offered: Optional[bool]
-    #: The company's name as the report gives it
-    company_name_reported: Optional[str]
-    #: The report on the government's Check payment practices service
-    url: str
-    #: false: the government's published data no longer lists the report; it is kept as it was
-    listed: bool
-    not_listed_since: Optional[str]
-    #: How many reports the company filed for this same period, this one included. The government's data does not say which replaces which
-    reports_for_period: int
-
-
-class GetPaymentRiskResponseReportedPaymentPracticesFactsItem(TypedDict, total=False):
-    label: str
-    value: str
-
-
-class GetPaymentRiskResponseReportedPaymentPracticesHistoryItem(TypedDict, total=False):
-    #: The government's id for the report
-    report_id: str
-    period_start: str
-    period_end: str
-    #: The date the company filed the report with the government
-    filed_on: Optional[str]
-    #: false: the period's dates cannot be right as entered in the report (a typing slip in the report); they are given as entered
-    dates_plausible: bool
-    #: reported: the report gives payment figures. no_payments and no_qualifying_contracts: the company reported that it made no payments, or had no qualifying contracts, in the period. not_given: the report gives no usable figures
-    figures: Literal["reported", "no_payments", "no_qualifying_contracts", "not_given"]
-    #: Average number of days taken to pay, as reported. null when not reported, or when the report gives a figure above 365 days (a placeholder)
-    average_days_to_pay: Optional[float]
-    #: Percentage of invoices paid within 30 days
-    pct_within_30_days: Optional[float]
-    #: Percentage of invoices paid in 31 to 60 days
-    pct_31_to_60_days: Optional[float]
-    #: Percentage of invoices paid later than 60 days
-    pct_later_than_60_days: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms
-    pct_not_within_terms: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms because of a dispute (reports from 2025)
-    pct_not_paid_due_to_dispute: Optional[float]
-    #: Days: the shortest (or only) standard payment period
-    shortest_standard_payment_period: Optional[float]
-    #: Days: the longest standard payment period
-    longest_standard_payment_period: Optional[float]
-    #: Days: the longest payment period the company agreed in a contract
-    maximum_contractual_payment_period: Optional[float]
-    #: The company's description of its standard payment terms (cut at 2,000 characters)
-    standard_payment_terms: Optional[str]
-    #: The payment codes the company says it follows; null when it says none
-    payment_codes: Optional[str]
-    e_invoicing_offered: Optional[bool]
-    supply_chain_finance_offered: Optional[bool]
-    #: The company's name as the report gives it
-    company_name_reported: Optional[str]
-    #: The report on the government's Check payment practices service
-    url: str
-    #: false: the government's published data no longer lists the report; it is kept as it was
-    listed: bool
-    not_listed_since: Optional[str]
-    #: How many reports the company filed for this same period, this one included. The government's data does not say which replaces which
-    reports_for_period: int
-
-
-class GetPaymentRiskResponseReportedPaymentPracticesReportSource(TypedDict, total=False):
-    """Where the report is published, its licence and when CompanyStack last checked its copy
-    """
-    name: str
-    publisher: str
-    url: str
-    licence: str
-    licence_url: str
-    attribution: str
-    #: When CompanyStack's copy was last checked against the government's published data (weekly)
-    checked_at: Optional[str]
-    line: str
-
-
-class GetPaymentRiskResponseReportedPaymentPractices(TypedDict, total=False):
-    """The company's own reported payment practices: figures the company reported to the government, shown as reported. Not a credit rating, a score or CompanyStack's assessment. Present only when the company has filed a report: only large companies and limited liability partnerships have to, so its absence says nothing about how a company pays. Added 2026-11-14. It is not one of the patterns and is never counted as one.
-    """
-    title: Literal["Reported payment practices"]
-    #: One sentence: who reported what, for which period, filed when
-    statement: str
-    #: The report for the period that ended most recently (where the company filed more than one for it, the one filed last)
-    latest: GetPaymentRiskResponseReportedPaymentPracticesLatest
-    #: The latest report as labels and values, in display order
-    facts: List[GetPaymentRiskResponseReportedPaymentPracticesFactsItem]
-    caveats: List[str]
-    #: Every report held for the company, the latest included
-    reports_held: int
-    first_period_start: Optional[str]
-    #: Level full only: every report, newest period first, the latest included. Reports are never removed: one the government no longer lists has listed: false
-    history: List[GetPaymentRiskResponseReportedPaymentPracticesHistoryItem]
-    #: Level summary only: what the full answer adds
-    history_on: str
-    #: That these are the company's own figures
-    note: str
-    #: Where the report is published, its licence and when CompanyStack last checked its copy
-    report_source: GetPaymentRiskResponseReportedPaymentPracticesReportSource
-
-
-class GetPaymentRiskResponse(TypedDict, total=False):
-    applies: bool
-    level: Literal["full", "summary"]
-    company_number: str
-    company_name: str
-    company_status: Optional[str]
-    #: Which report the company gets (the situation router) and why.
-    situation: GetPaymentRiskResponseSituation
-    dormant: bool
-    headline: str
-    patterns: List[GetPaymentRiskResponsePatternsItem]
-    checked: List[GetPaymentRiskResponseCheckedItem]
-    accounts_quality: GetPaymentRiskResponseAccountsQuality
-    #: Patterns, not verdicts
-    disclaimer: str
-    dormant_note: Optional[str]
-    notice: str
-    plan: GetPaymentRiskResponsePlan
-    #: The company's own reported payment practices: figures the company reported to the government, shown as reported. Not a credit rating, a score or CompanyStack's assessment. Present only when the company has filed a report: only large companies and limited liability partnerships have to, so its absence says nothing about how a company pays. Added 2026-11-14. It is not one of the patterns and is never counted as one.
-    reported_payment_practices: GetPaymentRiskResponseReportedPaymentPractices
-
-
-class GetPaymentPracticesResponseLatest(TypedDict, total=False):
-    """The report for the period that ended most recently (where the company filed more than one for it, the one filed last)
-    """
-    #: The government's id for the report
-    report_id: str
-    period_start: str
-    period_end: str
-    #: The date the company filed the report with the government
-    filed_on: Optional[str]
-    #: false: the period's dates cannot be right as entered in the report (a typing slip in the report); they are given as entered
-    dates_plausible: bool
-    #: reported: the report gives payment figures. no_payments and no_qualifying_contracts: the company reported that it made no payments, or had no qualifying contracts, in the period. not_given: the report gives no usable figures
-    figures: Literal["reported", "no_payments", "no_qualifying_contracts", "not_given"]
-    #: Average number of days taken to pay, as reported. null when not reported, or when the report gives a figure above 365 days (a placeholder)
-    average_days_to_pay: Optional[float]
-    #: Percentage of invoices paid within 30 days
-    pct_within_30_days: Optional[float]
-    #: Percentage of invoices paid in 31 to 60 days
-    pct_31_to_60_days: Optional[float]
-    #: Percentage of invoices paid later than 60 days
-    pct_later_than_60_days: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms
-    pct_not_within_terms: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms because of a dispute (reports from 2025)
-    pct_not_paid_due_to_dispute: Optional[float]
-    #: Days: the shortest (or only) standard payment period
-    shortest_standard_payment_period: Optional[float]
-    #: Days: the longest standard payment period
-    longest_standard_payment_period: Optional[float]
-    #: Days: the longest payment period the company agreed in a contract
-    maximum_contractual_payment_period: Optional[float]
-    #: The company's description of its standard payment terms (cut at 2,000 characters)
-    standard_payment_terms: Optional[str]
-    #: The payment codes the company says it follows; null when it says none
-    payment_codes: Optional[str]
-    e_invoicing_offered: Optional[bool]
-    supply_chain_finance_offered: Optional[bool]
-    #: The company's name as the report gives it
-    company_name_reported: Optional[str]
-    #: The report on the government's Check payment practices service
-    url: str
-    #: false: the government's published data no longer lists the report; it is kept as it was
-    listed: bool
-    not_listed_since: Optional[str]
-    #: How many reports the company filed for this same period, this one included. The government's data does not say which replaces which
-    reports_for_period: int
-
-
-class GetPaymentPracticesResponseFactsItem(TypedDict, total=False):
-    label: str
-    value: str
-
-
-class GetPaymentPracticesResponseHistoryItem(TypedDict, total=False):
-    #: The government's id for the report
-    report_id: str
-    period_start: str
-    period_end: str
-    #: The date the company filed the report with the government
-    filed_on: Optional[str]
-    #: false: the period's dates cannot be right as entered in the report (a typing slip in the report); they are given as entered
-    dates_plausible: bool
-    #: reported: the report gives payment figures. no_payments and no_qualifying_contracts: the company reported that it made no payments, or had no qualifying contracts, in the period. not_given: the report gives no usable figures
-    figures: Literal["reported", "no_payments", "no_qualifying_contracts", "not_given"]
-    #: Average number of days taken to pay, as reported. null when not reported, or when the report gives a figure above 365 days (a placeholder)
-    average_days_to_pay: Optional[float]
-    #: Percentage of invoices paid within 30 days
-    pct_within_30_days: Optional[float]
-    #: Percentage of invoices paid in 31 to 60 days
-    pct_31_to_60_days: Optional[float]
-    #: Percentage of invoices paid later than 60 days
-    pct_later_than_60_days: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms
-    pct_not_within_terms: Optional[float]
-    #: Percentage of invoices not paid within the agreed terms because of a dispute (reports from 2025)
-    pct_not_paid_due_to_dispute: Optional[float]
-    #: Days: the shortest (or only) standard payment period
-    shortest_standard_payment_period: Optional[float]
-    #: Days: the longest standard payment period
-    longest_standard_payment_period: Optional[float]
-    #: Days: the longest payment period the company agreed in a contract
-    maximum_contractual_payment_period: Optional[float]
-    #: The company's description of its standard payment terms (cut at 2,000 characters)
-    standard_payment_terms: Optional[str]
-    #: The payment codes the company says it follows; null when it says none
-    payment_codes: Optional[str]
-    e_invoicing_offered: Optional[bool]
-    supply_chain_finance_offered: Optional[bool]
-    #: The company's name as the report gives it
-    company_name_reported: Optional[str]
-    #: The report on the government's Check payment practices service
-    url: str
-    #: false: the government's published data no longer lists the report; it is kept as it was
-    listed: bool
-    not_listed_since: Optional[str]
-    #: How many reports the company filed for this same period, this one included. The government's data does not say which replaces which
-    reports_for_period: int
-
-
-class GetPaymentPracticesResponseReportSource(TypedDict, total=False):
-    """Where the report is published, its licence and when CompanyStack last checked its copy
-    """
-    name: str
-    publisher: str
-    url: str
-    licence: str
-    licence_url: str
-    attribution: str
-    #: When CompanyStack's copy was last checked against the government's published data (weekly)
-    checked_at: Optional[str]
-    line: str
-
-
-class GetPaymentPracticesResponseUpgrade(TypedDict, total=False):
-    """Level summary, when the company has earlier reports
-    """
-    message: str
-    adds: List[str]
-    upgrade_url: str
-
-
-class GetPaymentPracticesResponsePlan(TypedDict, total=False):
-    name: str
-    product: Literal["api", "app"]
-    level: Literal["summary", "full"]
-
-
-class _GetPaymentPracticesResponseRequired(TypedDict):
-    company_number: str
-    #: false: no report from this company is in the government data held
-    reported: bool
-    level: Literal["summary", "full"]
-
-
-class GetPaymentPracticesResponse(_GetPaymentPracticesResponseRequired, total=False):
-    company_name: str
-    company_status: Optional[str]
-    #: reported: false only. Why having no report says nothing about the company
-    message: str
-    #: reported: false only. When the government's data was last checked
-    checked_at: Optional[str]
-    title: Literal["Reported payment practices"]
-    #: One sentence: who reported what, for which period, filed when
-    statement: str
-    #: The report for the period that ended most recently (where the company filed more than one for it, the one filed last)
-    latest: GetPaymentPracticesResponseLatest
-    #: The latest report as labels and values, in display order
-    facts: List[GetPaymentPracticesResponseFactsItem]
-    caveats: List[str]
-    #: Every report held for the company, the latest included
-    reports_held: int
-    first_period_start: Optional[str]
-    #: Level full only: every report, newest period first, the latest included. Reports are never removed: one the government no longer lists has listed: false
-    history: List[GetPaymentPracticesResponseHistoryItem]
-    #: Level summary only: what the full answer adds
-    history_on: str
-    #: That these are the company's own figures
-    note: str
-    #: Where the report is published, its licence and when CompanyStack last checked its copy
-    report_source: GetPaymentPracticesResponseReportSource
-    #: Level summary, when the company has earlier reports
-    upgrade: GetPaymentPracticesResponseUpgrade
-    notice: str
-    plan: GetPaymentPracticesResponsePlan
-
-
 class GetCompanyGroupStructureResponseNodesItemBorn(TypedDict, total=False):
     """individual: month and year of birth as the register gives them. Never the day
     """
@@ -6164,6 +5227,53 @@ class GetCompanyGroupStructureResponse(_GetCompanyGroupStructureResponseRequired
     upgrade: GetCompanyGroupStructureResponseUpgrade
     attribution: Dict[str, Any]
     notice: str
+
+
+class GetPeerBenchmarkResponseSector(TypedDict, total=False):
+    companies_with_accounts: int
+    basis: str
+    computed_at: Optional[str]
+
+
+class GetPeerBenchmarkResponseFiguresItem(TypedDict, total=False):
+    figure: Literal["turnover", "net_assets", "total_assets", "profit_before_tax", "num_employees"]
+    company: Optional[float]
+    sector_p25: Optional[float]
+    sector_median: Optional[float]
+    sector_p75: Optional[float]
+    #: Companies the median is drawn from
+    peers: int
+    position: Optional[Literal["below_p25", "p25_to_median", "median_to_p75", "above_p75", "below_median", "at_median", "above_median"]]
+
+
+class GetPeerBenchmarkResponse(TypedDict, total=False):
+    company_number: str
+    company_name: Optional[str]
+    sic_code: str
+    balance_sheet_date: str
+    sector: GetPeerBenchmarkResponseSector
+    figures: List[GetPeerBenchmarkResponseFiguresItem]
+    notes: List[str]
+
+
+class ReportDataIssueResponse(TypedDict, total=False):
+    reference: str
+    message: str
+
+
+class _ReportDataIssueBodyRequired(TypedDict):
+    company_number: str
+    #: What is wrong
+    field: Literal["company_name", "status", "registered_office", "incorporation_date", "industry", "previous_names", "turnover", "operating_profit", "profit_before_tax", "profit_after_tax", "net_assets", "total_assets", "current_assets", "current_liabilities", "total_liabilities", "cash_at_bank", "num_employees", "accounts_other", "officer", "psc", "charges", "filings", "gazette", "health_score", "signals", "other"]
+    #: What is shown and what you believe is right
+    what_wrong: str
+
+
+class ReportDataIssueBody(_ReportDataIssueBodyRequired, total=False):
+    #: For an accounts figure: the year the accounts were made up to
+    year: int
+    #: Where it can be checked, such as a link to the filed document
+    evidence: str
 
 
 class GetCompanyIdentifiersResponseLei(TypedDict, total=False):
@@ -6506,113 +5616,6 @@ class GetCompanyNewsResponse(_GetCompanyNewsResponseRequired, total=False):
     news_not_searched_reason: Optional[str]
 
 
-class GetShareholdersResponseSource(TypedDict, total=False):
-    form: Optional[str]
-    transaction_id: Optional[str]
-    as_at: Optional[str]
-    #: The filing on Companies House
-    url: Optional[str]
-
-
-GetShareholdersResponseClassesItem = TypedDict("GetShareholdersResponseClassesItem", {"class": "str", "shares": "float", "pct_of_total": "Optional[float]", "votes_per_share": "Optional[float]", "votes_basis": "Optional[str]", "holders": "Optional[int]"}, total=False)
-
-
-GetShareholdersResponseHoldersItemHoldingsItem = TypedDict("GetShareholdersResponseHoldersItemHoldingsItem", {"class": "str", "shares": "float", "pct_of_class": "Optional[float]"}, total=False)
-
-
-class GetShareholdersResponseHoldersItem(TypedDict, total=False):
-    #: "Name withheld" when the holder has objected to being named
-    name: Optional[str]
-    kind: Literal["individual", "corporate"]
-    joint_holders: List[str]
-    name_withheld: bool
-    #: Shares held across all classes
-    total_shares: float
-    #: % of all issued shares (all classes); null when `percentages_withheld`
-    pct_of_total: Optional[float]
-    #: % of votes; null unless the voting rights of every class are filed, and when `percentages_withheld`
-    pct_of_votes: Optional[float]
-    #: Only with `percentages_withheld`: the band and date on the register of people with significant control, a separate source from the list
-    psc: Optional[str]
-    holdings: List[GetShareholdersResponseHoldersItemHoldingsItem]
-
-
-class GetShareholdersResponseDiscrepanciesItemSource(TypedDict, total=False):
-    form: Optional[str]
-    transaction_id: Optional[str]
-    as_at: Optional[str]
-    #: The filing on Companies House
-    url: Optional[str]
-
-
-class GetShareholdersResponseDiscrepanciesItem(TypedDict, total=False):
-    kind: Literal["reconciliation", "filing", "movement", "identity", "coverage"]
-    headline: str
-    detail: str
-    as_at: Optional[str]
-    source: GetShareholdersResponseDiscrepanciesItemSource
-
-
-class GetShareholdersResponse(TypedDict, total=False):
-    company_number: str
-    #: `updating`: the newest list is in; the history is still being read
-    status: Literal["ready", "updating"]
-    notice: str
-    #: `fact`: the latest shareholder list adds up to a filed statement of capital and nothing has changed since. `as_filed`: the latest shareholder list as the company filed it, headed by `heading` ("Shareholders as filed on <date>"); quote it as filed on that date, with `source` (changed 2026-10-21: replaces `flagged`, and `withheld` builds that have a list). `withheld`: no shareholder list is on record; only the share capital as filed (`classes`) is given
-    display: Literal["fact", "as_filed", "withheld"]
-    #: Always empty (kept for existing integrations)
-    display_reasons: List[str]
-    #: `as_filed` only: "Shareholders as filed on <date>"
-    heading: Optional[str]
-    #: "Totals as filed by the company." when the totals are the company's own list's and differ from its statement of capital; else null
-    totals_note: Optional[str]
-    #: `withheld` only: one factual sentence when the company has no shareholders by its nature (a limited liability partnership, a listed company); else null
-    display_note: Optional[str]
-    #: Date of the shareholder list the table comes from
-    as_at: Optional[str]
-    #: Latest confirmation statement saying nothing has changed since
-    confirmed_to: Optional[str]
-    built_at: str
-    source: GetShareholdersResponseSource
-    total_shares: float
-    votes_known: bool
-    holder_count: Optional[int]
-    #: % of all issued shares held by the three largest holders; null when `percentages_withheld`
-    top3_pct: Optional[float]
-    #: true: the list no longer gives a current percentage (shares allotted since it to holders not yet filed, or a newer entry on the register of people with significant control disagrees). Holdings are as filed on `as_at`
-    percentages_withheld: bool
-    #: Why, in one sentence, when `percentages_withheld`
-    percentages_note: Optional[str]
-    #: A class whose figures do not reconcile on the public record, line by line, with `note` to show below it
-    movements: List[Dict[str, Any]]
-    classes: List[GetShareholdersResponseClassesItem]
-    #: true: the top three holders only (free API keys and signed-out website visitors). Every paid plan (API Starter, Business and Enterprise; web-app Pro and Team) gets everything
-    limited: bool
-    #: All classes, one row per holder, largest first
-    holders: List[GetShareholdersResponseHoldersItem]
-    #: Per class: holders with % of the class
-    by_class: List[Dict[str, Any]]
-    #: Shares allotted, cancelled or reduced since the latest list, whose holders the company has not yet filed
-    pending: List[Dict[str, Any]]
-    discrepancies: List[GetShareholdersResponseDiscrepanciesItem]
-    #: limited answers: how many places the filings disagree
-    discrepancy_count: int
-    #: limited answers: holdings that moved between lists in transfers the returns do not itemise (not a disagreement)
-    movement_count: int
-    build: Dict[str, Any]
-    rebuilding: bool
-    upgrade_url: str
-
-
-class GetShareholderHistoryResponse(TypedDict, total=False):
-    events: List[Dict[str, Any]]
-    snapshots: List[Dict[str, Any]]
-    capital_statements: List[Dict[str, Any]]
-    capital_over_time: List[Dict[str, Any]]
-    limited: bool
-    notice: str
-
-
 class AskAnalystResponsePersona(TypedDict, total=False):
     id: Literal["cfo", "credit", "mna", "compliance"]
     name: str
@@ -6717,17 +5720,6 @@ class ScreenerFieldsResponse(TypedDict):
     max_fields: int
 
 
-class GetReportUsageResponse(TypedDict, total=False):
-    allowance: Optional[int]
-    used: int
-    remaining: Optional[int]
-    source: Literal["api", "app"]
-    resets_at: Optional[str]
-    resets_label: Optional[str]
-    period_start: str
-    basis: Literal["billing", "calendar"]
-
-
 class CompanyStack(SyncTransport):
     """The CompanyStack API client (synchronous).
 
@@ -6829,7 +5821,7 @@ class CompanyStack(SyncTransport):
         """
         return self._request("GET", f"/company/{_seg(number)}")  # type: ignore[no-any-return]
 
-    def search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, incorporated_from: Optional[str] = None, incorporated_to: Optional[str] = None) -> CompanySearchResult:
+    def search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None) -> CompanySearchResult:
         """Search companies
         
         Full-text search across about 6 million UK companies. Give at least one of q, status, sic, postcode or town; filters combine with AND.
@@ -6838,14 +5830,14 @@ class CompanyStack(SyncTransport):
         
         ``GET /company/search``
         """
-        return self._request("GET", "/company/search", query={"q": q, "status": status, "sic": sic, "postcode": postcode, "town": town, "limit": limit, "offset": offset, "incorporated_from": incorporated_from, "incorporated_to": incorporated_to})  # type: ignore[no-any-return]
+        return self._request("GET", "/company/search", query={"q": q, "status": status, "sic": sic, "postcode": postcode, "town": town, "limit": limit, "offset": offset})  # type: ignore[no-any-return]
 
-    def iter_search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, incorporated_from: Optional[str] = None, incorporated_to: Optional[str] = None, max_items: Optional[int] = None) -> Iterator[Company]:
+    def iter_search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, max_items: Optional[int] = None) -> Iterator[Company]:
         """Every item from :meth:`search_companies`, fetching pages as you iterate (offset pagination).
         
         Stops at the last page, at ``max_items``, or when the server does not honour ``offset`` (the Free plan returns only the first page).
         """
-        return self._paginate_offset(lambda offset: self.search_companies(q=q, status=status, sic=sic, postcode=postcode, town=town, limit=limit, incorporated_from=incorporated_from, incorporated_to=incorporated_to, offset=offset), offset or 0, "results", "total", limit or 20, max_items)
+        return self._paginate_offset(lambda offset: self.search_companies(q=q, status=status, sic=sic, postcode=postcode, town=town, limit=limit, offset=offset), offset or 0, "results", "total", limit or 20, max_items)
 
     def autocomplete_companies(self, *, q: str, limit: Optional[int] = None) -> AutocompleteResult:
         """Autocomplete company names
@@ -6873,6 +5865,24 @@ class CompanyStack(SyncTransport):
         ``GET /enrichment/company/{number}``
         """
         return self._request("GET", f"/enrichment/company/{_seg(number)}")  # type: ignore[no-any-return]
+
+    def get_company_properties(self, number: str) -> UntypedResponse:
+        """HM Land Registry corporate property holdings for a company
+        
+        Returns up to 100 HM Land Registry UK corporate property titles and overseas-linked titles owned by the company, with title_number, tenure (Freehold or Leasehold), property_address, district, county, region, postcode, price_paid, date_proprietor_added and total_value.
+        
+        ``GET /enrichment/property/{number}``
+        """
+        return self._request("GET", f"/enrichment/property/{_seg(number)}")  # type: ignore[no-any-return]
+
+    def search_properties(self, *, postcode: Optional[str] = None, district: Optional[str] = None, region: Optional[str] = None, tenure: Optional[Literal["Freehold", "Leasehold"]] = None, address: Optional[str] = None, proprietor: Optional[str] = None, min_value: Optional[float] = None, max_value: Optional[float] = None, limit: Optional[int] = None) -> UntypedResponse:
+        """Search 4.48M HM Land Registry corporate properties
+        
+        Reverse-search HM Land Registry corporate property titles in England and Wales by full postcode or outward code (e.g. "NR1", "SW1A", "PO21 1LE"), local authority district (e.g. "NORWICH", "WESTMINSTER"), region (e.g. "GREATER LONDON", "SOUTH EAST", "EAST ANGLIA"), tenure ("Freehold" or "Leasehold"), address keyword, proprietor name, or disclosed price_paid range in GBP.
+        
+        ``GET /enrichment/property/search``
+        """
+        return self._request("GET", "/enrichment/property/search", query={"postcode": postcode, "district": district, "region": region, "tenure": tenure, "address": address, "proprietor": proprietor, "min_value": min_value, "max_value": max_value, "limit": limit})  # type: ignore[no-any-return]
 
     def bulk_get_companies(self, body: BulkGetCompaniesBody) -> BulkGetCompaniesResponse:
         """Bulk lookup (up to 100)
@@ -6905,8 +5915,6 @@ class CompanyStack(SyncTransport):
         """Company health score
         
         A rules-based health score (0 to 100) with a grade, the dimensions and signals behind it, red flags and positive signals, built from public records and the company's filed accounts. It is an indicator, not a credit rating.
-        
-        On the Free plan: 100 calls a UTC day to GET /accounts/{number} and GET /intelligence/health/{number} together, inside the daily request limit. Each such call carries `X-Preview-Daily-Limit`, `X-Preview-Daily-Remaining` and `X-Preview-Daily-Reset` (Unix time of the next midnight UTC); when the day's calls are used the answer is 429 with `code: preview_limit_reached`, not counted against the request limit. Starter and above have no separate limit.
         
         ``GET /intelligence/health/{number}``
         """
@@ -6965,8 +5973,6 @@ class CompanyStack(SyncTransport):
         """Filed accounts, year by year
         
         Every year of accounts figures held for a company, newest first, with ratios and where each year's figures came from. A company that heads a group files two sets of figures for a year: its own (basis `company`) and the consolidated group's (basis `group`). By default one row per year is returned, the group figures where they are held and the company figures otherwise; `basis` selects one basis only. Every row states its `basis`, and `bases` counts the years held on each.
-        
-        On the Free plan: 100 calls a UTC day to GET /accounts/{number} and GET /intelligence/health/{number} together, inside the daily request limit. Each such call carries `X-Preview-Daily-Limit`, `X-Preview-Daily-Remaining` and `X-Preview-Daily-Reset` (Unix time of the next midnight UTC); when the day's calls are used the answer is 429 with `code: preview_limit_reached`, not counted against the request limit. Starter and above have no separate limit.
         
         ``GET /accounts/{number}``
         """
@@ -7294,14 +6300,14 @@ class CompanyStack(SyncTransport):
         """
         return self._request("GET", f"/postcodes/lookup/{_seg(postcode)}")  # type: ignore[no-any-return]
 
-    def find_companies_nearby(self, *, postcode: Optional[str] = None, lat: Optional[float] = None, lng: Optional[float] = None, radius: Optional[float] = None, limit: Optional[int] = None, cursor: Optional[str] = None, status: Optional[Literal["active", "all"]] = None, sic: Optional[str] = None, include_mass_registration: Optional[Literal["true", "false"]] = None, include_registrar_default: Optional[Literal["true", "false"]] = None) -> RadiusSearchResult:
-        """Radius search: every company within a distance, nearest first
+    def find_companies_nearby(self, *, lat: float, lng: float, radius: Optional[float] = None, limit: Optional[int] = None) -> UntypedResponse:
+        """Companies at the postcodes nearest a point
         
-        Companies registered at every Great Britain postcode within `radius` km (at most 25) of a postcode or a point, nearest first, each with its distance (to the centre of its registered office postcode). Page with `next_cursor` until it is null; a page can hold fewer than `limit` companies in a sparse area. The first page also gives `postcodes_in_radius` and `total` (capped at 10,000). Companies at mass-registration addresses (50 or more companies at one address) and at the Companies House default address are left out unless asked for. Give `postcode`, or `lat` and `lng`. Each page is read within a few seconds: a postcode whose companies cannot be read in that time (some formation agents' postcodes hold tens of thousands) is listed in `postcodes_skipped` and paging carries on after it.
+        Companies registered at the 20 Great Britain postcodes nearest a latitude/longitude, among those within `radius` km. It does not cover every postcode inside the radius, results are ordered by company name, and no distance is returned.
         
         ``GET /postcodes/nearby``
         """
-        return self._request("GET", "/postcodes/nearby", query={"postcode": postcode, "lat": lat, "lng": lng, "radius": radius, "limit": limit, "cursor": cursor, "status": status, "sic": sic, "include_mass_registration": include_mass_registration, "include_registrar_default": include_registrar_default})  # type: ignore[no-any-return]
+        return self._request("GET", "/postcodes/nearby", query={"lat": lat, "lng": lng, "radius": radius, "limit": limit})  # type: ignore[no-any-return]
 
     def get_postcode_area_summary(self, prefix: str) -> GetPostcodeAreaSummaryResponse:
         """Area summary by postcode prefix
@@ -7994,75 +7000,6 @@ class CompanyStack(SyncTransport):
         """
         return self._request("GET", "/sanctions/lists")  # type: ignore[no-any-return]
 
-    def get_new_company_check(self, number: str) -> GetNewCompanyCheckResponse:
-        """New company check
-        
-        Who is behind a new company and what to check before dealing with it, from the register: age, directors and each director's other appointments (by Companies House officer id, with dissolved and insolvent companies; same-name matches against PSC records only as "possible"), PSCs or the no-PSC statement, the first shareholders at incorporation, the shared-address count with its rule, sanctions screening of officers and owners, and the first accounts and confirmation statement due dates. The new company check covers new companies: incorporated less than 24 months ago and no accounts filed yet. Other companies get eligible: false with the reason.
-        
-        Plans: API Free gets the summary (age, shared address, PSC or no-PSC, the three largest first shareholders with the number of shareholders and the share the three hold, first accounts due, the number of directors' other appointments) for 25 companies a UTC day (the same company again that day is not counted; X-New-Company-Checks-Remaining says how many are left; then 429 daily_check_limit); Starter and above get the full check.
-        
-        Cached until the register shows a change to the company (profile, PSCs, filings held, share register, sanctions list versions) and for 24 hours at most. When nothing is cached a check asks Companies House for the officer list (1 request), PSCs and PSC statements (2) and each current director's appointments (1 per 50 appointments).
-        
-        Fair use: a check not held yet is worked out when asked for, and each caller has a share of them: 20 in any five minutes for an account on Starter and above, 8 in any five minutes and 100 a day on web-app Free, 8 in any five minutes on API Free (within its 25 companies a day), 4 in any five minutes and 30 a day for each visitor to the website signed out. A check already held (or being worked out for someone else) is not counted. Past the share a copy held is returned only while the register is unchanged since it was made (it has expired; cache.computed_at says when it was made), never one made before a change; otherwise 429 fair_use_limit with Retry-After. A visitor to the website who is not signed in gets, past its share, the check worked out from the records CompanyStack holds, without asking Companies House (cache.complete is false where a section could not be read).
-        
-        ``GET /company/{number}/new-company-check``
-        """
-        return self._request("GET", f"/company/{_seg(number)}/new-company-check")  # type: ignore[no-any-return]
-
-    def list_incorporations(self, *, date: Optional[str] = None, from_: Optional[str] = None, to: Optional[str] = None, sic: Optional[str] = None, region: Optional[Literal["TLC", "TLD", "TLE", "TLF", "TLG", "TLH", "TLI", "TLJ", "TLK", "TLL", "TLM", "TLN"]] = None, town: Optional[str] = None, postcode: Optional[str] = None, type: Optional[Literal["ltd", "plc", "llp", "guarantee", "lp", "cic", "unlimited"]] = None, shared_address: Optional[Literal["true", "false"]] = None, directors_with_other_companies: Optional[Literal["true", "false"]] = None, status: Optional[Literal["active", "all"]] = None, limit: Optional[int] = None, offset: Optional[int] = None) -> ListIncorporationsResponse:
-        """New companies feed
-        
-        Companies by incorporation date, newest first. API Free: the latest 10 companies of one day (date within the last 7 days), with company_number, company_name, incorporation_date, sic_codes and postcode only; filters and paging answer 403 plan_upgrade_required. Starter: every filter, date ranges and paging up to 90 days back; Business and Enterprise: 2 years back. total is exact for ranges of up to 31 days and counted with a short time limit beyond (null when it runs out); has_more and next_offset page through. Registered office addresses are business addresses, and sole traders are not on the register. Directors' names are published by Companies House in their business capacity: under PECR and UK GDPR they are not to be used for unsolicited electronic marketing to individuals. How you use this data is your responsibility.
-        
-        ``GET /incorporations``
-        """
-        return self._request("GET", "/incorporations", query={"date": date, "from": from_, "to": to, "sic": sic, "region": region, "town": town, "postcode": postcode, "type": type, "shared_address": shared_address, "directors_with_other_companies": directors_with_other_companies, "status": status, "limit": limit, "offset": offset})  # type: ignore[no-any-return]
-
-    def list_saved_searches(self) -> ListSavedSearchesResponse:
-        """Your saved new-company searches
-        
-        Each search with its filters, how matches are delivered, and match counts. Searches beyond the plan's limit after a downgrade show paused: over_plan_limit (the oldest keep running).
-        
-        ``GET /saved-searches``
-        """
-        return self._request("GET", "/saved-searches")  # type: ignore[no-any-return]
-
-    def create_saved_search(self, body: CreateSavedSearchBody) -> CreateSavedSearchResponse:
-        """Save a new-company search
-        
-        Saves the feed filters (sic, region, town, postcode, type, shared_address, directors_with_other_companies, status) as a search. Every 15 minutes each search's new matches (companies incorporated since it was saved) are recorded, and on the API each one is sent to webhook_url as a signed POST: type new_company.matched, the CompanyStack-Signature header (HMAC-SHA256 with your account's webhook signing secret, as for list alerts), the company in data.company. Limits: 1 search on API Free, 5 on Starter, 50 on Business.
-        
-        ``POST /saved-searches``
-        """
-        return self._request("POST", "/saved-searches", body=body)  # type: ignore[no-any-return]
-
-    def delete_saved_search(self, id: Union[int, str]) -> UntypedResponse:
-        """Delete a saved search
-        
-        Delete a saved search. No more matches are recorded or delivered for it.
-        
-        ``DELETE /saved-searches/{id}``
-        """
-        return self._request("DELETE", f"/saved-searches/{_seg(id)}")  # type: ignore[no-any-return]
-
-    def update_saved_search(self, id: Union[int, str], body: Optional[UpdateSavedSearchBody] = None) -> UpdateSavedSearchResponse:
-        """Change a saved search
-        
-        Change a saved search: its `name`, its `filters`, the `webhook_url` new matches are sent to, or `active` to pause and resume it. Send only the fields to change.
-        
-        ``PATCH /saved-searches/{id}``
-        """
-        return self._request("PATCH", f"/saved-searches/{_seg(id)}", body=body if body is not None else {})  # type: ignore[no-any-return]
-
-    def list_saved_search_matches(self, id: Union[int, str], *, limit: Optional[int] = None, offset: Optional[int] = None) -> ListSavedSearchMatchesResponse:
-        """What a saved search has matched
-        
-        The new companies a saved search has matched, newest first, each with the id of the webhook event sent for it. Page with `limit` and `offset`.
-        
-        ``GET /saved-searches/{id}/matches``
-        """
-        return self._request("GET", f"/saved-searches/{_seg(id)}/matches", query={"limit": limit, "offset": offset})  # type: ignore[no-any-return]
-
     def list_place_levels(self) -> UntypedResponse:
         """Place levels
         
@@ -8333,63 +7270,6 @@ class CompanyStack(SyncTransport):
         """
         return self._request("PATCH", f"/auth/publishable-keys/{_seg(id)}", body=body)  # type: ignore[no-any-return]
 
-    def get_creditor_pack(self, number: str) -> GetCreditorPackResponse:
-        """Creditor Pack
-        
-        For a company with a strike-off proposal or an insolvency procedure on the record, what an unpaid creditor needs, from the register, the filing history, Companies House's insolvency record and The Gazette: what has happened with dates; the deadlines (objecting to a strike-off: at least 2 weeks before the strike-off date, which is 2 months from the first Gazette notice, or 28 days in some compulsory cases, as the notice says; a claim by the date in a notice to creditors; the last date for proving before a dividend), each computed only where the notice gives or implies it, with status check_notice otherwise; the insolvency practitioner as the notice and Companies House name them; the company's charges (who is entitled to each, its dates and what it secures, outstanding first, as at a date, or that they could not be read); the controllers' other current companies; and plain steps linking to GOV.UK and the Insolvency Service.
-        
-        The Creditor Pack applies when the register shows a proposal to strike off, liquidation, administration, receivership, a voluntary arrangement or insolvency proceedings; or The Gazette published a petition to wind up (not since dismissed), a winding-up order, or the appointment of liquidators or administrators in the last 12 months, in a notice that gives the company number. Other companies get applies: false.
-        
-        Controllers are the people and companies with significant control on the PSC register. Another company is listed when the same controller is a current PSC there: for a person, matched on the same name and the same month and year of birth, which is a possible match only (people share names and birth months, so it may be a different person); for a corporate controller, matched on its registration number. Companies incorporated from 6 months before the first event in this pack onwards are marked with their incorporation date.
-        
-        General information from public records, not legal or financial advice. Deadlines are worked out from the notices and the registrar's published process; the notice itself and the official guidance linked here are what count. Take advice from a solicitor or an insolvency practitioner before relying on a date.
-        
-        API Starter and above. The pack reads Companies House's filing history (gazette and dissolution categories) and insolvency record: up to 2 requests, cached for 5 minutes. The charges come from CompanyStack's copy when it is proved complete and otherwise from Companies House, every page (100 charges a page, at most 60 pages).
-        
-        ``GET /company/{number}/creditor-pack``
-        """
-        return self._request("GET", f"/company/{_seg(number)}/creditor-pack")  # type: ignore[no-any-return]
-
-    def get_payment_risk(self, number: str) -> GetPaymentRiskResponse:
-        """Can They Pay?
-        
-        The patterns creditors check that hold for the company, each with its evidence, rule, source and date; checked lists every rule looked at. Each pattern is a fact from a public record that creditors look for because such patterns can come before a company fails to pay. Each is shown only when it holds, with its source and date. They are not a score, a credit rating or a prediction about this company: many companies show one or more and carry on trading and paying. Figures are the company's own filings, shown as filed.
-        
-        The rules:
-        - Net assets and cash at bank were both lower at the latest year end than a year earlier, each by 10% or more (or net assets fell further below zero). Figures that fail CompanyStack's plausibility checks are not used.
-        - Creditors due within a year rose by 10% or more between the last two year ends, and as a share of current assets they went up by 10 percentage points or more.
-        - The register's due date for the accounts or the confirmation statement had passed when we last held the register, and it recorded nothing newer.
-        - A later year's accounts restated an earlier year's net assets, profit, turnover, cash or current assets downward, or its creditors due within a year upward, by 5% or more (and at least £1,000), for a year end in the last 4 years.
-        - A current person with significant control is, or was, a PSC of 2 or more other companies now in liquidation, administration or insolvency proceedings, or facing strike-off, and those make up 25% or more of their other companies. People are matched across companies on the same name and month and year of birth: a possible match only, which may be a different person. Dissolved companies are not counted as failures (many close voluntarily).
-        - At least 10 companies are registered at the registered office's first line and postcode, and 40% or more of them are dissolved, facing strike-off or in liquidation (across the register as a whole, about 15% are, in October 2026). It says where the company is registered, not how it trades.
-        - In the last 12 months, two or more people with significant control ceased, or at least one ceased and another was notified (control changed hands). Notifications within 30 days of incorporation are not counted.
-        - The Gazette published a petition to wind the company up in the last 12 months, in a notice giving its company number, and no dismissal of it since.
-        - Companies House removed the company's registered office and put it at the registrar's default address (a PO Box in Cardiff, Edinburgh or Belfast): the company has no registered office of its own on the register.
-        - The registered office moved in the last 12 months (Companies House filing history) to an address whose first line and postcode the Gazette notices appointing liquidators or administrators gave as the registered office of 5 or more other companies since October 2021, and at least two-thirds of the companies registered there are in liquidation or administration. Such an address is typically an insolvency practitioner's office: practitioners usually move a company's registered office to their own on appointment, and sometimes before. The move is a fact from the filing history; it says nothing about the company's intentions.
-        
-        accounts_quality holds the accounts-quality flags while they are switched on: restatements, repeated changes of accounting reference date, accounts type switches, dormant then trading, and a parent's section 479A guarantee (favourable). A company whose latest accounts were filed as dormant is not checked for the trading-figure patterns (dormant_note says so). Dissolved and closed companies get applies: false.
-        
-        API Starter and above. With the accounts-quality flags on, one Companies House filing-history request per company, cached for 6 hours.
-        
-        ``GET /company/{number}/payment-risk``
-        """
-        return self._request("GET", f"/company/{_seg(number)}/payment-risk")  # type: ignore[no-any-return]
-
-    def get_payment_practices(self, number: str) -> GetPaymentPracticesResponse:
-        """Reported payment practices
-        
-        What the company reported to the government about how it pays its suppliers: the reporting period, the date the report was filed, the average time to pay, the share of invoices paid within 30 days, in 31 to 60 days and later than 60 days, the share not paid within the agreed terms, its standard payment terms, and whether it offers e-invoicing or supply-chain finance, with the report's address on the government's service.
-        
-        These are the company's own figures, reported by the company to the government under the Reporting on Payment Practices and Performance Regulations 2017, and shown as reported. CompanyStack has not checked them; they are not a credit rating, a score or an assessment, and no threshold is applied to them. Only large companies and limited liability partnerships have to report (each half of their financial year, within 30 days of its end), so a company with no report answers `reported: false`, which says nothing about how it pays.
-        
-        Source: the government's Check payment practices service (Department for Business and Trade), https://check-payment-practices.service.gov.uk/. Contains public sector information licensed under the Open Government Licence v3.0. CompanyStack reloads the published data weekly; `report_source.checked_at` is the last check.
-        
-        Every plan, API Free included, gets the latest report (`level: summary`). API Starter and above, and web-app Pro and Team, also get `history`: every report the company has filed, newest period first (`level: full`). Reports are never removed from the history: when a company reports again on a period both reports are listed (`reports_for_period`), and a report the government no longer lists is kept with `listed: false`. No Companies House request is made.
-        
-        ``GET /company/{number}/payment-practices``
-        """
-        return self._request("GET", f"/company/{_seg(number)}/payment-practices")  # type: ignore[no-any-return]
-
     def get_company_group_structure(self, number: str) -> GetCompanyGroupStructureResponse:
         """Group structure: who controls whom
         
@@ -8412,6 +7292,24 @@ class CompanyStack(SyncTransport):
         ``GET /company/{number}/group-structure``
         """
         return self._request("GET", f"/company/{_seg(number)}/group-structure")  # type: ignore[no-any-return]
+
+    def get_peer_benchmark(self, number: str) -> GetPeerBenchmarkResponse:
+        """Peer benchmark against the sector
+        
+        The company's latest filed figures (turnover, net assets, total assets, profit before tax, employees) beside the medians, and for turnover and net assets the quartiles, of active companies with the same main SIC code whose latest accounts are made up to within three years. Each figure says where the company sits. A median from fewer than 10 companies is not given. Money in pounds, as filed.
+        
+        ``GET /company/{number}/peer-benchmark``
+        """
+        return self._request("GET", f"/company/{_seg(number)}/peer-benchmark")  # type: ignore[no-any-return]
+
+    def report_data_issue(self, body: ReportDataIssueBody) -> ReportDataIssueResponse:
+        """Report an error in the data
+        
+        Report a value we show about a company that you believe is wrong: the field, what you believe is right and, optionally, where it can be checked. The report joins the review queue: a person checks it against the source records before anything changes, and nothing is changed automatically. The reply goes to the key's account email. 10 reports per account an hour.
+        
+        ``POST /data-corrections``
+        """
+        return self._request("POST", "/data-corrections", body=body)  # type: ignore[no-any-return]
 
     def get_company_identifiers(self, number: str) -> GetCompanyIdentifiersResponse:
         """Identifiers and listings, reported parent and modern slavery statement
@@ -8474,24 +7372,6 @@ class CompanyStack(SyncTransport):
         """
         return self._request("GET", f"/company/{_seg(number)}/news")  # type: ignore[no-any-return]
 
-    def get_shareholders(self, number: str) -> GetShareholdersResponse:
-        """Shareholders (cap table)
-        
-        The current cap table: every holder by class and across all classes, % of shares and, where every class's voting rights are filed, % of votes, with the date of the shareholder list it comes from and links to the filings. Reconstructed from public filings at Companies House. The company's own register of members is the legal record. Every list is checked against a filed statement of capital: `display` says whether the table may be shown as fact, and `discrepancies` lists where the company's filings disagree. Allottees first seen on a later list are marked inferred in /history. Free keys get the top three holders, the holder count and `top3_pct`; every paid plan (API Starter, Business and Enterprise; web-app Pro and Team) gets everything. Returns 202 `building` while the first reconstruction runs (usually under a minute; companies with long histories take longer): call again after `retry_after_seconds`.
-        
-        ``GET /company/{number}/shareholders``
-        """
-        return self._request("GET", f"/company/{_seg(number)}/shareholders")  # type: ignore[no-any-return]
-
-    def get_shareholder_history(self, number: str) -> GetShareholderHistoryResponse:
-        """Shareholder history
-        
-        Allotments, transfers, buy-backs, cancellations, redesignations and other capital events, each with its filing and quoted text; every earlier shareholder list; and the statements of capital with the rights filed for each class. `inferred: true` marks a holder or counterparty no form names directly (for example an allottee first named on a later list). Every paid plan (API Starter, Business and Enterprise; web-app Pro and Team); free keys and signed-out visitors get `limited: true` and no events.
-        
-        ``GET /company/{number}/shareholders/history``
-        """
-        return self._request("GET", f"/company/{_seg(number)}/shareholders/history")  # type: ignore[no-any-return]
-
     def ask_analyst(self, number: str, body: AskAnalystBody) -> AskAnalystResponse:
         """Get the Automated analyst view of a company
         
@@ -8527,24 +7407,6 @@ class CompanyStack(SyncTransport):
         ``GET /accounts/search/fields``
         """
         return self._request("GET", "/accounts/search/fields")  # type: ignore[no-any-return]
-
-    def download_company_report(self, file: str, *, prepared_for: Optional[str] = None, client_reference: Optional[str] = None) -> bytes:
-        """Company report (PDF)
-        
-        A branded PDF company report: profile, filed figures with trends, owners, officers, charges, filings and the health score, with a reference anyone can check at /verify/{reference}. A company with no filed accounts gets the New Company Report. Included with API Starter (10 a month) and Business (50 a month), counted per calendar month (UTC); an account that also has a web-app plan gets the larger allowance. The response carries `X-Reports-Remaining` and `X-Document-Reference`.
-        
-        ``GET /reports/company/{file}``
-        """
-        return self._request("GET", f"/reports/company/{_seg(file)}", query={"prepared_for": prepared_for, "client_reference": client_reference}, response="bytes")  # type: ignore[no-any-return]
-
-    def get_report_usage(self) -> GetReportUsageResponse:
-        """PDF report allowance this period
-        
-        The PDF report allowance for the current period (a month from your billing date, or the calendar month in UTC without a subscription), how many are used, how many remain and when it starts again (`resets_at`, and `resets_label` in UK time). `source` says which plan the allowance comes from: `api` (your API plan) or `app` (your web-app plan).
-        
-        ``GET /reports/usage``
-        """
-        return self._request("GET", "/reports/usage")  # type: ignore[no-any-return]
 
     def get_samples_index(self) -> UntypedResponse:
         """Sample gallery manifest
@@ -8666,7 +7528,7 @@ class AsyncCompanyStack(AsyncTransport):
         """
         return await self._request("GET", f"/company/{_seg(number)}")  # type: ignore[no-any-return]
 
-    async def search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, incorporated_from: Optional[str] = None, incorporated_to: Optional[str] = None) -> CompanySearchResult:
+    async def search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None) -> CompanySearchResult:
         """Search companies
         
         Full-text search across about 6 million UK companies. Give at least one of q, status, sic, postcode or town; filters combine with AND.
@@ -8675,14 +7537,14 @@ class AsyncCompanyStack(AsyncTransport):
         
         ``GET /company/search``
         """
-        return await self._request("GET", "/company/search", query={"q": q, "status": status, "sic": sic, "postcode": postcode, "town": town, "limit": limit, "offset": offset, "incorporated_from": incorporated_from, "incorporated_to": incorporated_to})  # type: ignore[no-any-return]
+        return await self._request("GET", "/company/search", query={"q": q, "status": status, "sic": sic, "postcode": postcode, "town": town, "limit": limit, "offset": offset})  # type: ignore[no-any-return]
 
-    def iter_search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, incorporated_from: Optional[str] = None, incorporated_to: Optional[str] = None, max_items: Optional[int] = None) -> AsyncIterator[Company]:
+    def iter_search_companies(self, *, q: Optional[str] = None, status: Optional[str] = None, sic: Optional[str] = None, postcode: Optional[str] = None, town: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, max_items: Optional[int] = None) -> AsyncIterator[Company]:
         """Every item from :meth:`search_companies`, fetching pages as you iterate (offset pagination).
         
         Stops at the last page, at ``max_items``, or when the server does not honour ``offset`` (the Free plan returns only the first page).
         """
-        return self._paginate_offset(lambda offset: self.search_companies(q=q, status=status, sic=sic, postcode=postcode, town=town, limit=limit, incorporated_from=incorporated_from, incorporated_to=incorporated_to, offset=offset), offset or 0, "results", "total", limit or 20, max_items)
+        return self._paginate_offset(lambda offset: self.search_companies(q=q, status=status, sic=sic, postcode=postcode, town=town, limit=limit, offset=offset), offset or 0, "results", "total", limit or 20, max_items)
 
     async def autocomplete_companies(self, *, q: str, limit: Optional[int] = None) -> AutocompleteResult:
         """Autocomplete company names
@@ -8710,6 +7572,24 @@ class AsyncCompanyStack(AsyncTransport):
         ``GET /enrichment/company/{number}``
         """
         return await self._request("GET", f"/enrichment/company/{_seg(number)}")  # type: ignore[no-any-return]
+
+    async def get_company_properties(self, number: str) -> UntypedResponse:
+        """HM Land Registry corporate property holdings for a company
+        
+        Returns up to 100 HM Land Registry UK corporate property titles and overseas-linked titles owned by the company, with title_number, tenure (Freehold or Leasehold), property_address, district, county, region, postcode, price_paid, date_proprietor_added and total_value.
+        
+        ``GET /enrichment/property/{number}``
+        """
+        return await self._request("GET", f"/enrichment/property/{_seg(number)}")  # type: ignore[no-any-return]
+
+    async def search_properties(self, *, postcode: Optional[str] = None, district: Optional[str] = None, region: Optional[str] = None, tenure: Optional[Literal["Freehold", "Leasehold"]] = None, address: Optional[str] = None, proprietor: Optional[str] = None, min_value: Optional[float] = None, max_value: Optional[float] = None, limit: Optional[int] = None) -> UntypedResponse:
+        """Search 4.48M HM Land Registry corporate properties
+        
+        Reverse-search HM Land Registry corporate property titles in England and Wales by full postcode or outward code (e.g. "NR1", "SW1A", "PO21 1LE"), local authority district (e.g. "NORWICH", "WESTMINSTER"), region (e.g. "GREATER LONDON", "SOUTH EAST", "EAST ANGLIA"), tenure ("Freehold" or "Leasehold"), address keyword, proprietor name, or disclosed price_paid range in GBP.
+        
+        ``GET /enrichment/property/search``
+        """
+        return await self._request("GET", "/enrichment/property/search", query={"postcode": postcode, "district": district, "region": region, "tenure": tenure, "address": address, "proprietor": proprietor, "min_value": min_value, "max_value": max_value, "limit": limit})  # type: ignore[no-any-return]
 
     async def bulk_get_companies(self, body: BulkGetCompaniesBody) -> BulkGetCompaniesResponse:
         """Bulk lookup (up to 100)
@@ -8742,8 +7622,6 @@ class AsyncCompanyStack(AsyncTransport):
         """Company health score
         
         A rules-based health score (0 to 100) with a grade, the dimensions and signals behind it, red flags and positive signals, built from public records and the company's filed accounts. It is an indicator, not a credit rating.
-        
-        On the Free plan: 100 calls a UTC day to GET /accounts/{number} and GET /intelligence/health/{number} together, inside the daily request limit. Each such call carries `X-Preview-Daily-Limit`, `X-Preview-Daily-Remaining` and `X-Preview-Daily-Reset` (Unix time of the next midnight UTC); when the day's calls are used the answer is 429 with `code: preview_limit_reached`, not counted against the request limit. Starter and above have no separate limit.
         
         ``GET /intelligence/health/{number}``
         """
@@ -8802,8 +7680,6 @@ class AsyncCompanyStack(AsyncTransport):
         """Filed accounts, year by year
         
         Every year of accounts figures held for a company, newest first, with ratios and where each year's figures came from. A company that heads a group files two sets of figures for a year: its own (basis `company`) and the consolidated group's (basis `group`). By default one row per year is returned, the group figures where they are held and the company figures otherwise; `basis` selects one basis only. Every row states its `basis`, and `bases` counts the years held on each.
-        
-        On the Free plan: 100 calls a UTC day to GET /accounts/{number} and GET /intelligence/health/{number} together, inside the daily request limit. Each such call carries `X-Preview-Daily-Limit`, `X-Preview-Daily-Remaining` and `X-Preview-Daily-Reset` (Unix time of the next midnight UTC); when the day's calls are used the answer is 429 with `code: preview_limit_reached`, not counted against the request limit. Starter and above have no separate limit.
         
         ``GET /accounts/{number}``
         """
@@ -9131,14 +8007,14 @@ class AsyncCompanyStack(AsyncTransport):
         """
         return await self._request("GET", f"/postcodes/lookup/{_seg(postcode)}")  # type: ignore[no-any-return]
 
-    async def find_companies_nearby(self, *, postcode: Optional[str] = None, lat: Optional[float] = None, lng: Optional[float] = None, radius: Optional[float] = None, limit: Optional[int] = None, cursor: Optional[str] = None, status: Optional[Literal["active", "all"]] = None, sic: Optional[str] = None, include_mass_registration: Optional[Literal["true", "false"]] = None, include_registrar_default: Optional[Literal["true", "false"]] = None) -> RadiusSearchResult:
-        """Radius search: every company within a distance, nearest first
+    async def find_companies_nearby(self, *, lat: float, lng: float, radius: Optional[float] = None, limit: Optional[int] = None) -> UntypedResponse:
+        """Companies at the postcodes nearest a point
         
-        Companies registered at every Great Britain postcode within `radius` km (at most 25) of a postcode or a point, nearest first, each with its distance (to the centre of its registered office postcode). Page with `next_cursor` until it is null; a page can hold fewer than `limit` companies in a sparse area. The first page also gives `postcodes_in_radius` and `total` (capped at 10,000). Companies at mass-registration addresses (50 or more companies at one address) and at the Companies House default address are left out unless asked for. Give `postcode`, or `lat` and `lng`. Each page is read within a few seconds: a postcode whose companies cannot be read in that time (some formation agents' postcodes hold tens of thousands) is listed in `postcodes_skipped` and paging carries on after it.
+        Companies registered at the 20 Great Britain postcodes nearest a latitude/longitude, among those within `radius` km. It does not cover every postcode inside the radius, results are ordered by company name, and no distance is returned.
         
         ``GET /postcodes/nearby``
         """
-        return await self._request("GET", "/postcodes/nearby", query={"postcode": postcode, "lat": lat, "lng": lng, "radius": radius, "limit": limit, "cursor": cursor, "status": status, "sic": sic, "include_mass_registration": include_mass_registration, "include_registrar_default": include_registrar_default})  # type: ignore[no-any-return]
+        return await self._request("GET", "/postcodes/nearby", query={"lat": lat, "lng": lng, "radius": radius, "limit": limit})  # type: ignore[no-any-return]
 
     async def get_postcode_area_summary(self, prefix: str) -> GetPostcodeAreaSummaryResponse:
         """Area summary by postcode prefix
@@ -9831,75 +8707,6 @@ class AsyncCompanyStack(AsyncTransport):
         """
         return await self._request("GET", "/sanctions/lists")  # type: ignore[no-any-return]
 
-    async def get_new_company_check(self, number: str) -> GetNewCompanyCheckResponse:
-        """New company check
-        
-        Who is behind a new company and what to check before dealing with it, from the register: age, directors and each director's other appointments (by Companies House officer id, with dissolved and insolvent companies; same-name matches against PSC records only as "possible"), PSCs or the no-PSC statement, the first shareholders at incorporation, the shared-address count with its rule, sanctions screening of officers and owners, and the first accounts and confirmation statement due dates. The new company check covers new companies: incorporated less than 24 months ago and no accounts filed yet. Other companies get eligible: false with the reason.
-        
-        Plans: API Free gets the summary (age, shared address, PSC or no-PSC, the three largest first shareholders with the number of shareholders and the share the three hold, first accounts due, the number of directors' other appointments) for 25 companies a UTC day (the same company again that day is not counted; X-New-Company-Checks-Remaining says how many are left; then 429 daily_check_limit); Starter and above get the full check.
-        
-        Cached until the register shows a change to the company (profile, PSCs, filings held, share register, sanctions list versions) and for 24 hours at most. When nothing is cached a check asks Companies House for the officer list (1 request), PSCs and PSC statements (2) and each current director's appointments (1 per 50 appointments).
-        
-        Fair use: a check not held yet is worked out when asked for, and each caller has a share of them: 20 in any five minutes for an account on Starter and above, 8 in any five minutes and 100 a day on web-app Free, 8 in any five minutes on API Free (within its 25 companies a day), 4 in any five minutes and 30 a day for each visitor to the website signed out. A check already held (or being worked out for someone else) is not counted. Past the share a copy held is returned only while the register is unchanged since it was made (it has expired; cache.computed_at says when it was made), never one made before a change; otherwise 429 fair_use_limit with Retry-After. A visitor to the website who is not signed in gets, past its share, the check worked out from the records CompanyStack holds, without asking Companies House (cache.complete is false where a section could not be read).
-        
-        ``GET /company/{number}/new-company-check``
-        """
-        return await self._request("GET", f"/company/{_seg(number)}/new-company-check")  # type: ignore[no-any-return]
-
-    async def list_incorporations(self, *, date: Optional[str] = None, from_: Optional[str] = None, to: Optional[str] = None, sic: Optional[str] = None, region: Optional[Literal["TLC", "TLD", "TLE", "TLF", "TLG", "TLH", "TLI", "TLJ", "TLK", "TLL", "TLM", "TLN"]] = None, town: Optional[str] = None, postcode: Optional[str] = None, type: Optional[Literal["ltd", "plc", "llp", "guarantee", "lp", "cic", "unlimited"]] = None, shared_address: Optional[Literal["true", "false"]] = None, directors_with_other_companies: Optional[Literal["true", "false"]] = None, status: Optional[Literal["active", "all"]] = None, limit: Optional[int] = None, offset: Optional[int] = None) -> ListIncorporationsResponse:
-        """New companies feed
-        
-        Companies by incorporation date, newest first. API Free: the latest 10 companies of one day (date within the last 7 days), with company_number, company_name, incorporation_date, sic_codes and postcode only; filters and paging answer 403 plan_upgrade_required. Starter: every filter, date ranges and paging up to 90 days back; Business and Enterprise: 2 years back. total is exact for ranges of up to 31 days and counted with a short time limit beyond (null when it runs out); has_more and next_offset page through. Registered office addresses are business addresses, and sole traders are not on the register. Directors' names are published by Companies House in their business capacity: under PECR and UK GDPR they are not to be used for unsolicited electronic marketing to individuals. How you use this data is your responsibility.
-        
-        ``GET /incorporations``
-        """
-        return await self._request("GET", "/incorporations", query={"date": date, "from": from_, "to": to, "sic": sic, "region": region, "town": town, "postcode": postcode, "type": type, "shared_address": shared_address, "directors_with_other_companies": directors_with_other_companies, "status": status, "limit": limit, "offset": offset})  # type: ignore[no-any-return]
-
-    async def list_saved_searches(self) -> ListSavedSearchesResponse:
-        """Your saved new-company searches
-        
-        Each search with its filters, how matches are delivered, and match counts. Searches beyond the plan's limit after a downgrade show paused: over_plan_limit (the oldest keep running).
-        
-        ``GET /saved-searches``
-        """
-        return await self._request("GET", "/saved-searches")  # type: ignore[no-any-return]
-
-    async def create_saved_search(self, body: CreateSavedSearchBody) -> CreateSavedSearchResponse:
-        """Save a new-company search
-        
-        Saves the feed filters (sic, region, town, postcode, type, shared_address, directors_with_other_companies, status) as a search. Every 15 minutes each search's new matches (companies incorporated since it was saved) are recorded, and on the API each one is sent to webhook_url as a signed POST: type new_company.matched, the CompanyStack-Signature header (HMAC-SHA256 with your account's webhook signing secret, as for list alerts), the company in data.company. Limits: 1 search on API Free, 5 on Starter, 50 on Business.
-        
-        ``POST /saved-searches``
-        """
-        return await self._request("POST", "/saved-searches", body=body)  # type: ignore[no-any-return]
-
-    async def delete_saved_search(self, id: Union[int, str]) -> UntypedResponse:
-        """Delete a saved search
-        
-        Delete a saved search. No more matches are recorded or delivered for it.
-        
-        ``DELETE /saved-searches/{id}``
-        """
-        return await self._request("DELETE", f"/saved-searches/{_seg(id)}")  # type: ignore[no-any-return]
-
-    async def update_saved_search(self, id: Union[int, str], body: Optional[UpdateSavedSearchBody] = None) -> UpdateSavedSearchResponse:
-        """Change a saved search
-        
-        Change a saved search: its `name`, its `filters`, the `webhook_url` new matches are sent to, or `active` to pause and resume it. Send only the fields to change.
-        
-        ``PATCH /saved-searches/{id}``
-        """
-        return await self._request("PATCH", f"/saved-searches/{_seg(id)}", body=body if body is not None else {})  # type: ignore[no-any-return]
-
-    async def list_saved_search_matches(self, id: Union[int, str], *, limit: Optional[int] = None, offset: Optional[int] = None) -> ListSavedSearchMatchesResponse:
-        """What a saved search has matched
-        
-        The new companies a saved search has matched, newest first, each with the id of the webhook event sent for it. Page with `limit` and `offset`.
-        
-        ``GET /saved-searches/{id}/matches``
-        """
-        return await self._request("GET", f"/saved-searches/{_seg(id)}/matches", query={"limit": limit, "offset": offset})  # type: ignore[no-any-return]
-
     async def list_place_levels(self) -> UntypedResponse:
         """Place levels
         
@@ -10170,63 +8977,6 @@ class AsyncCompanyStack(AsyncTransport):
         """
         return await self._request("PATCH", f"/auth/publishable-keys/{_seg(id)}", body=body)  # type: ignore[no-any-return]
 
-    async def get_creditor_pack(self, number: str) -> GetCreditorPackResponse:
-        """Creditor Pack
-        
-        For a company with a strike-off proposal or an insolvency procedure on the record, what an unpaid creditor needs, from the register, the filing history, Companies House's insolvency record and The Gazette: what has happened with dates; the deadlines (objecting to a strike-off: at least 2 weeks before the strike-off date, which is 2 months from the first Gazette notice, or 28 days in some compulsory cases, as the notice says; a claim by the date in a notice to creditors; the last date for proving before a dividend), each computed only where the notice gives or implies it, with status check_notice otherwise; the insolvency practitioner as the notice and Companies House name them; the company's charges (who is entitled to each, its dates and what it secures, outstanding first, as at a date, or that they could not be read); the controllers' other current companies; and plain steps linking to GOV.UK and the Insolvency Service.
-        
-        The Creditor Pack applies when the register shows a proposal to strike off, liquidation, administration, receivership, a voluntary arrangement or insolvency proceedings; or The Gazette published a petition to wind up (not since dismissed), a winding-up order, or the appointment of liquidators or administrators in the last 12 months, in a notice that gives the company number. Other companies get applies: false.
-        
-        Controllers are the people and companies with significant control on the PSC register. Another company is listed when the same controller is a current PSC there: for a person, matched on the same name and the same month and year of birth, which is a possible match only (people share names and birth months, so it may be a different person); for a corporate controller, matched on its registration number. Companies incorporated from 6 months before the first event in this pack onwards are marked with their incorporation date.
-        
-        General information from public records, not legal or financial advice. Deadlines are worked out from the notices and the registrar's published process; the notice itself and the official guidance linked here are what count. Take advice from a solicitor or an insolvency practitioner before relying on a date.
-        
-        API Starter and above. The pack reads Companies House's filing history (gazette and dissolution categories) and insolvency record: up to 2 requests, cached for 5 minutes. The charges come from CompanyStack's copy when it is proved complete and otherwise from Companies House, every page (100 charges a page, at most 60 pages).
-        
-        ``GET /company/{number}/creditor-pack``
-        """
-        return await self._request("GET", f"/company/{_seg(number)}/creditor-pack")  # type: ignore[no-any-return]
-
-    async def get_payment_risk(self, number: str) -> GetPaymentRiskResponse:
-        """Can They Pay?
-        
-        The patterns creditors check that hold for the company, each with its evidence, rule, source and date; checked lists every rule looked at. Each pattern is a fact from a public record that creditors look for because such patterns can come before a company fails to pay. Each is shown only when it holds, with its source and date. They are not a score, a credit rating or a prediction about this company: many companies show one or more and carry on trading and paying. Figures are the company's own filings, shown as filed.
-        
-        The rules:
-        - Net assets and cash at bank were both lower at the latest year end than a year earlier, each by 10% or more (or net assets fell further below zero). Figures that fail CompanyStack's plausibility checks are not used.
-        - Creditors due within a year rose by 10% or more between the last two year ends, and as a share of current assets they went up by 10 percentage points or more.
-        - The register's due date for the accounts or the confirmation statement had passed when we last held the register, and it recorded nothing newer.
-        - A later year's accounts restated an earlier year's net assets, profit, turnover, cash or current assets downward, or its creditors due within a year upward, by 5% or more (and at least £1,000), for a year end in the last 4 years.
-        - A current person with significant control is, or was, a PSC of 2 or more other companies now in liquidation, administration or insolvency proceedings, or facing strike-off, and those make up 25% or more of their other companies. People are matched across companies on the same name and month and year of birth: a possible match only, which may be a different person. Dissolved companies are not counted as failures (many close voluntarily).
-        - At least 10 companies are registered at the registered office's first line and postcode, and 40% or more of them are dissolved, facing strike-off or in liquidation (across the register as a whole, about 15% are, in October 2026). It says where the company is registered, not how it trades.
-        - In the last 12 months, two or more people with significant control ceased, or at least one ceased and another was notified (control changed hands). Notifications within 30 days of incorporation are not counted.
-        - The Gazette published a petition to wind the company up in the last 12 months, in a notice giving its company number, and no dismissal of it since.
-        - Companies House removed the company's registered office and put it at the registrar's default address (a PO Box in Cardiff, Edinburgh or Belfast): the company has no registered office of its own on the register.
-        - The registered office moved in the last 12 months (Companies House filing history) to an address whose first line and postcode the Gazette notices appointing liquidators or administrators gave as the registered office of 5 or more other companies since October 2021, and at least two-thirds of the companies registered there are in liquidation or administration. Such an address is typically an insolvency practitioner's office: practitioners usually move a company's registered office to their own on appointment, and sometimes before. The move is a fact from the filing history; it says nothing about the company's intentions.
-        
-        accounts_quality holds the accounts-quality flags while they are switched on: restatements, repeated changes of accounting reference date, accounts type switches, dormant then trading, and a parent's section 479A guarantee (favourable). A company whose latest accounts were filed as dormant is not checked for the trading-figure patterns (dormant_note says so). Dissolved and closed companies get applies: false.
-        
-        API Starter and above. With the accounts-quality flags on, one Companies House filing-history request per company, cached for 6 hours.
-        
-        ``GET /company/{number}/payment-risk``
-        """
-        return await self._request("GET", f"/company/{_seg(number)}/payment-risk")  # type: ignore[no-any-return]
-
-    async def get_payment_practices(self, number: str) -> GetPaymentPracticesResponse:
-        """Reported payment practices
-        
-        What the company reported to the government about how it pays its suppliers: the reporting period, the date the report was filed, the average time to pay, the share of invoices paid within 30 days, in 31 to 60 days and later than 60 days, the share not paid within the agreed terms, its standard payment terms, and whether it offers e-invoicing or supply-chain finance, with the report's address on the government's service.
-        
-        These are the company's own figures, reported by the company to the government under the Reporting on Payment Practices and Performance Regulations 2017, and shown as reported. CompanyStack has not checked them; they are not a credit rating, a score or an assessment, and no threshold is applied to them. Only large companies and limited liability partnerships have to report (each half of their financial year, within 30 days of its end), so a company with no report answers `reported: false`, which says nothing about how it pays.
-        
-        Source: the government's Check payment practices service (Department for Business and Trade), https://check-payment-practices.service.gov.uk/. Contains public sector information licensed under the Open Government Licence v3.0. CompanyStack reloads the published data weekly; `report_source.checked_at` is the last check.
-        
-        Every plan, API Free included, gets the latest report (`level: summary`). API Starter and above, and web-app Pro and Team, also get `history`: every report the company has filed, newest period first (`level: full`). Reports are never removed from the history: when a company reports again on a period both reports are listed (`reports_for_period`), and a report the government no longer lists is kept with `listed: false`. No Companies House request is made.
-        
-        ``GET /company/{number}/payment-practices``
-        """
-        return await self._request("GET", f"/company/{_seg(number)}/payment-practices")  # type: ignore[no-any-return]
-
     async def get_company_group_structure(self, number: str) -> GetCompanyGroupStructureResponse:
         """Group structure: who controls whom
         
@@ -10249,6 +8999,24 @@ class AsyncCompanyStack(AsyncTransport):
         ``GET /company/{number}/group-structure``
         """
         return await self._request("GET", f"/company/{_seg(number)}/group-structure")  # type: ignore[no-any-return]
+
+    async def get_peer_benchmark(self, number: str) -> GetPeerBenchmarkResponse:
+        """Peer benchmark against the sector
+        
+        The company's latest filed figures (turnover, net assets, total assets, profit before tax, employees) beside the medians, and for turnover and net assets the quartiles, of active companies with the same main SIC code whose latest accounts are made up to within three years. Each figure says where the company sits. A median from fewer than 10 companies is not given. Money in pounds, as filed.
+        
+        ``GET /company/{number}/peer-benchmark``
+        """
+        return await self._request("GET", f"/company/{_seg(number)}/peer-benchmark")  # type: ignore[no-any-return]
+
+    async def report_data_issue(self, body: ReportDataIssueBody) -> ReportDataIssueResponse:
+        """Report an error in the data
+        
+        Report a value we show about a company that you believe is wrong: the field, what you believe is right and, optionally, where it can be checked. The report joins the review queue: a person checks it against the source records before anything changes, and nothing is changed automatically. The reply goes to the key's account email. 10 reports per account an hour.
+        
+        ``POST /data-corrections``
+        """
+        return await self._request("POST", "/data-corrections", body=body)  # type: ignore[no-any-return]
 
     async def get_company_identifiers(self, number: str) -> GetCompanyIdentifiersResponse:
         """Identifiers and listings, reported parent and modern slavery statement
@@ -10311,24 +9079,6 @@ class AsyncCompanyStack(AsyncTransport):
         """
         return await self._request("GET", f"/company/{_seg(number)}/news")  # type: ignore[no-any-return]
 
-    async def get_shareholders(self, number: str) -> GetShareholdersResponse:
-        """Shareholders (cap table)
-        
-        The current cap table: every holder by class and across all classes, % of shares and, where every class's voting rights are filed, % of votes, with the date of the shareholder list it comes from and links to the filings. Reconstructed from public filings at Companies House. The company's own register of members is the legal record. Every list is checked against a filed statement of capital: `display` says whether the table may be shown as fact, and `discrepancies` lists where the company's filings disagree. Allottees first seen on a later list are marked inferred in /history. Free keys get the top three holders, the holder count and `top3_pct`; every paid plan (API Starter, Business and Enterprise; web-app Pro and Team) gets everything. Returns 202 `building` while the first reconstruction runs (usually under a minute; companies with long histories take longer): call again after `retry_after_seconds`.
-        
-        ``GET /company/{number}/shareholders``
-        """
-        return await self._request("GET", f"/company/{_seg(number)}/shareholders")  # type: ignore[no-any-return]
-
-    async def get_shareholder_history(self, number: str) -> GetShareholderHistoryResponse:
-        """Shareholder history
-        
-        Allotments, transfers, buy-backs, cancellations, redesignations and other capital events, each with its filing and quoted text; every earlier shareholder list; and the statements of capital with the rights filed for each class. `inferred: true` marks a holder or counterparty no form names directly (for example an allottee first named on a later list). Every paid plan (API Starter, Business and Enterprise; web-app Pro and Team); free keys and signed-out visitors get `limited: true` and no events.
-        
-        ``GET /company/{number}/shareholders/history``
-        """
-        return await self._request("GET", f"/company/{_seg(number)}/shareholders/history")  # type: ignore[no-any-return]
-
     async def ask_analyst(self, number: str, body: AskAnalystBody) -> AskAnalystResponse:
         """Get the Automated analyst view of a company
         
@@ -10364,24 +9114,6 @@ class AsyncCompanyStack(AsyncTransport):
         ``GET /accounts/search/fields``
         """
         return await self._request("GET", "/accounts/search/fields")  # type: ignore[no-any-return]
-
-    async def download_company_report(self, file: str, *, prepared_for: Optional[str] = None, client_reference: Optional[str] = None) -> bytes:
-        """Company report (PDF)
-        
-        A branded PDF company report: profile, filed figures with trends, owners, officers, charges, filings and the health score, with a reference anyone can check at /verify/{reference}. A company with no filed accounts gets the New Company Report. Included with API Starter (10 a month) and Business (50 a month), counted per calendar month (UTC); an account that also has a web-app plan gets the larger allowance. The response carries `X-Reports-Remaining` and `X-Document-Reference`.
-        
-        ``GET /reports/company/{file}``
-        """
-        return await self._request("GET", f"/reports/company/{_seg(file)}", query={"prepared_for": prepared_for, "client_reference": client_reference}, response="bytes")  # type: ignore[no-any-return]
-
-    async def get_report_usage(self) -> GetReportUsageResponse:
-        """PDF report allowance this period
-        
-        The PDF report allowance for the current period (a month from your billing date, or the calendar month in UTC without a subscription), how many are used, how many remain and when it starts again (`resets_at`, and `resets_label` in UK time). `source` says which plan the allowance comes from: `api` (your API plan) or `app` (your web-app plan).
-        
-        ``GET /reports/usage``
-        """
-        return await self._request("GET", "/reports/usage")  # type: ignore[no-any-return]
 
     async def get_samples_index(self) -> UntypedResponse:
         """Sample gallery manifest

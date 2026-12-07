@@ -165,3 +165,18 @@ def test_async_client(api: MockServer) -> None:
             return [e["id"] async for e in cs.iter_list_changes(limit=3)]
 
     assert asyncio.run(main()) == [f"chg_{i}" for i in range(1, 8)]
+
+
+def test_error_carries_the_upgrade_object() -> None:
+    upgrade = {
+        "recommendation": "plan",
+        "minimum_plan": {"code": "starter", "name": "API Starter", "checkout_url": "https://companystack.co.uk/checkout?product=api&plan=starter&interval=monthly"},
+        "contact_url": None,
+        "message": "sample",
+    }
+    err = RateLimitError("Daily request limit exceeded", status=429, body={"code": "rate_limited", "upgrade": upgrade})
+    assert err.upgrade is not None
+    assert err.upgrade["minimum_plan"]["code"] == "starter"
+    # No upgrade object, or an endpoint's own partial-answer block in another form: None
+    assert RateLimitError("x", status=429, body={"code": "rate_limited"}).upgrade is None
+    assert PermissionDeniedError("x", status=403, body={"upgrade": {"message": "m", "upgrade_url": "u"}}).upgrade is None

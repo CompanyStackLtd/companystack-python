@@ -32,8 +32,13 @@ class CompanyStackError(Exception):
         b = body if isinstance(body, dict) else {}
         #: Stable machine-readable code, e.g. ``plan_upgrade_required`` or ``rate_limited``
         self.code: Optional[str] = b.get("code") if isinstance(b.get("code"), str) else None
-        #: Where to upgrade, on plan and quota errors
+        #: The plans page, on plan and quota errors (see ``upgrade`` for the one plan that covers the request)
         self.upgrade_url: Optional[str] = b.get("upgrade_url") if isinstance(b.get("upgrade_url"), str) else None
+        upgrade = b.get("upgrade")
+        #: The smallest plan that covers what was tried, as the API sent it: ``recommendation`` (``plan``, ``contact``
+        #: or ``current_plan``), ``minimum_plan`` (name, limits, price, ``checkout_url``), ``contact_url``,
+        #: ``free_alternative`` (when the limit resets) and ``message``. ``None`` when the refusal has none.
+        self.upgrade: Optional[Dict[str, Any]] = upgrade if isinstance(upgrade, dict) and isinstance(upgrade.get("recommendation"), str) else None
         retry = headers.get("retry-after") if headers is not None else None
         if retry is None:
             retry = b.get("retry_after_seconds")
@@ -57,7 +62,7 @@ class AuthenticationError(CompanyStackError):
 
 
 class PermissionDeniedError(CompanyStackError):
-    """403: the plan does not include this endpoint (see ``upgrade_url``), or the key may not call it."""
+    """403: the plan does not include this endpoint (see ``upgrade`` for the lowest plan that does), or the key may not call it."""
 
 
 class NotFoundError(CompanyStackError):
@@ -69,7 +74,7 @@ class ConflictError(CompanyStackError):
 
 
 class RateLimitError(CompanyStackError):
-    """429: rate limit reached after the retries (see ``retry_after``)."""
+    """429: rate limit reached after the retries (see ``retry_after``, and ``upgrade`` for the smallest plan that covers what was sent)."""
 
 
 class ServerError(CompanyStackError):
