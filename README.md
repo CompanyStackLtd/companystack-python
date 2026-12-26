@@ -1,6 +1,8 @@
-# CompanyStack for Python
+# CompanyStack for Python: Companies House data, with filed accounts as figures
 
-The Python client for the [CompanyStack API](https://companystack.co.uk/docs?utm_source=pypi): UK company data from Companies House. It covers company search and profiles, officers, persons with significant control, filing history, financials parsed from filed accounts, health scores, KYB checks, the register change feed and your company lists.
+The Python client for the [CompanyStack API](https://companystack.co.uk/docs?utm_source=pypi) (CoIntel™ by CompanyStack): UK company data from Companies House. It covers company search and profiles, officers, persons with significant control, filing history, financials parsed from filed accounts, health scores, KYB checks, the register change feed and your company lists.
+
+**Who uses it.** Developers adding UK company checks to a product or a back office: customer and supplier onboarding (KYB), credit control, CRM enrichment and watching companies for changes.
 
 - Typed: every response model is a `TypedDict`, so mypy and your editor know the fields.
 - Sync (`CompanyStack`) and asyncio (`AsyncCompanyStack`) clients on [httpx](https://www.python-httpx.org/).
@@ -30,6 +32,17 @@ for company in results["results"]:
 
 profile = cs.get_company("00445790")
 print(profile["accounts"]["next_due"])
+```
+
+That prints (read on 26 December 2026):
+
+```text
+00445790 TESCO PLC active
+08629715 TESCO CORPORATE TREASURY SERVICES PLC active
+07251526 TESCO PROPERTY FINANCE 3 PLC active
+07455552 TESCO PROPERTY FINANCE 4 PLC active
+07004310 TESCO PROPERTY FINANCE 2 PLC active
+2027-08-26
 ```
 
 ## Examples
@@ -130,6 +143,14 @@ pip install -e ".[test]"
 pytest            # runs against a local mock server; no network, no key
 mypy
 ```
+
+## Other ways to use the same data
+
+- In code: the Python client (this repository) and the [JavaScript and TypeScript client](https://github.com/CompanyStackLtd/companystack-js) cover the whole API, including figures from filed accounts, health scores, KYB checks and the register change feed.
+- In an assistant: the [MCP server](https://github.com/CompanyStackLtd/companystack-mcp) for Claude, Cursor and other MCP clients.
+- In an agent framework: [LangChain tools](https://github.com/CompanyStackLtd/langchain-companystack), [CrewAI tools](https://github.com/CompanyStackLtd/crewai-companystack) and a [Composio toolkit](https://github.com/CompanyStackLtd/composio-companystack).
+- Without code: [n8n nodes](https://github.com/CompanyStackLtd/n8n-nodes-companystack) and [Clay recipes](https://github.com/CompanyStackLtd/companystack-clay).
+- How this differs from the Companies House API: [the comparison](https://companystack.co.uk/compare/companies-house).
 
 ## About the data
 
