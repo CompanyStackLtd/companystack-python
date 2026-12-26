@@ -6969,7 +6969,7 @@ class CompanyStack(SyncTransport):
         
         ``GET /public/signals/definitions``
         """
-        return self._request("GET", "/public/signals/definitions", auth=False)  # type: ignore[no-any-return]
+        return self._request("GET", "/public/signals/definitions", auth=False)
 
     def list_public_signal_examples(self) -> ListPublicSignalExamplesResponse:
         """Anonymised registration clusters
@@ -8676,7 +8676,7 @@ class AsyncCompanyStack(AsyncTransport):
         
         ``GET /public/signals/definitions``
         """
-        return await self._request("GET", "/public/signals/definitions", auth=False)  # type: ignore[no-any-return]
+        return await self._request("GET", "/public/signals/definitions", auth=False)
 
     async def list_public_signal_examples(self) -> ListPublicSignalExamplesResponse:
         """Anonymised registration clusters
